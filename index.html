@@ -13,7 +13,9 @@
   <link rel="icon" type="image/png" href="/assets/logo.png" />
   <link rel="apple-touch-icon" href="/assets/logo.png" />
   <meta property="og:image" content="https://writecabin.com/assets/retreat/social.jpg">
-  <link rel="stylesheet" href="/css/retreat.css?v=2">
+  <link rel="stylesheet" href="/css/retreat.css?v=3">
+  <link rel="stylesheet" href="/css/spatial.css?v=1">
+  <link rel="modulepreload" href="/js/vendor/three.module.js">
 </head>
 <body data-page="home" class="ready">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -33,47 +35,44 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-  <div class="arrival-story" data-film>
-    <div class="film-stage">
-      <section class="lake scene" aria-labelledby="home-title">
-        <picture class="scene-picture" data-film-plate="lake">
-          <source media="(max-width: 640px)" srcset="/assets/retreat/window-portrait.webp">
-          <img src="/assets/retreat/window.webp" srcset="/assets/retreat/window-960.webp 960w, /assets/retreat/window.webp 1672w"
-            sizes="100vw" alt="A lamp lights the rain-speckled window of a black timber cabin beside the lake"
-            width="1672" height="941" fetchpriority="high">
+  <section class="world-journey refuge" data-world="refuge" aria-label="A walk into Cabin">
+    <div class="world-screen" data-world-screen>
+      <div class="world-host" data-world-host>
+        <picture>
+          <source media="(max-width: 740px)" srcset="/assets/spatial/refuge-phone.webp">
+          <img class="world-poster" src="/assets/spatial/refuge-wide.webp" width="1120" height="700" alt="" fetchpriority="high">
         </picture>
-        <div class="layout lake-inner" data-film-copy="lake">
-          <div class="lake-copy">
-            <h1 id="home-title">A room of<br><em>your own.</em></h1>
-            <p>Cabin is a local-first writing app that starts with a page and grows with your work.</p>
-            <a class="button button-light" href="#inside">Come inside</a>
-          </div>
+      </div>
+      <div class="layout refuge-overlay">
+        <div class="refuge-copy" data-world-copy>
+          <h1>A quiet place<br>for stories <em>to grow.</em></h1>
+          <p>Cabin is a local-first writing app that begins with a page and makes room as your work grows.</p>
+          <a class="button button-light" href="#approach">Cross the lake</a>
         </div>
-      </section>
-
-      <span class="film-marker" id="approach" data-film-point=".2" aria-hidden="true"></span>
-      <span class="film-marker" id="inside" data-film-point=".49" aria-hidden="true"></span>
-      <span class="film-marker" id="at-the-desk" data-film-point=".52" aria-hidden="true"></span>
-      <section class="desk-scene scene" aria-labelledby="desk-title">
-        <picture class="scene-picture" data-film-plate="desk">
-          <source media="(max-width: 640px)" srcset="/assets/retreat/room-portrait.webp">
-          <img src="/assets/retreat/room.webp" srcset="/assets/retreat/room-960.webp 960w, /assets/retreat/room.webp 1672w"
-            sizes="100vw" width="1672" height="941" loading="lazy" decoding="async"
-            alt="The cabin lamp illuminates an open notebook on a worn oak desk">
-        </picture>
-        <div class="layout desk-scene-inner" data-film-copy="desk">
-          <div>
-            <h2 id="desk-title">Pull up a chair.</h2>
-            <p>Start with the page. Give chapters, notes and research a place when you need them.</p>
-            <a class="button button-light" href="#your-page">Write a line</a>
-            <a class="text-link desk-philosophy" href="/philosophy">Read the philosophy</a>
-          </div>
+        <div class="refuge-copy" data-world-copy hidden>
+          <h2>Across the water.</h2>
+          <p>The landing is just ahead.</p>
         </div>
-      </section>
-      <div class="film-page-wash" aria-hidden="true" hidden></div>
-      <div class="film-cut" aria-hidden="true" hidden></div>
+        <div class="refuge-copy" data-world-copy hidden>
+          <h2>Come inside.</h2>
+          <p>Leave the rest of the day at the door.</p>
+        </div>
+        <div class="refuge-copy desk-copy" data-world-copy hidden>
+          <h2>Your desk is here.</h2>
+          <p>Leave a line in the notebook. It will be here when you return.</p>
+          <a class="button button-light" href="#your-page">Write a line</a>
+        </div>
+      </div>
+      <nav class="layout world-waypoints" aria-label="Cabin journey">
+        <a href="#approach">The lake</a>
+        <a href="#inside">The doorway</a>
+        <a href="#at-the-desk">The desk</a>
+      </nav>
     </div>
-  </div>
+    <span id="approach" data-world-point=".30" aria-hidden="true"></span>
+    <span id="inside" data-world-point=".70" aria-hidden="true"></span>
+    <span id="at-the-desk" data-world-point=".94" aria-hidden="true"></span>
+  </section>
 
   <section class="writing-desk" id="your-page" aria-labelledby="page-title">
     <div class="layout writing-layout">
@@ -93,7 +92,91 @@
     </div>
   </section>
 
-  <span class="film-marker" id="room-assembles" aria-hidden="true"></span>
+  <section
+      class="room-assembly"
+      id="room-assembles"
+      data-room-assembly
+      aria-label="How Cabin grows with a story"
+  >
+      <div class="room-stage">
+          <div class="cabin-workspace" data-assembly-stage="0" aria-hidden="true">
+              <div class="workspace-glow"></div>
+              <div class="workspace-shell">
+                  <div class="workspace-topbar"><i></i><i></i><i></i><span>The Ash Valley</span></div>
+                  <div class="workspace-rail assembly-layer" data-layer="rail">
+                      <small>Part I</small>
+                      <b>The Ash Valley</b>
+                      <span>The Lantern Road</span>
+                      <span>Under the North Gate</span>
+                  </div>
+                  <article class="workspace-page">
+                      <small>Chapter One</small>
+                      <h3>The first morning arrived quietly.</h3>
+                      <p>
+                          The mountain kept its secrets beneath a white fold of weather. Elian waited by the
+                          cold stove, listening for the bell that only rang when someone crossed the old
+                          bridge.
+                      </p>
+                      <p>When it came, the sound was small and silver. Not a warning. Not yet.</p>
+                      <i></i>
+                  </article>
+                  <aside class="workspace-note assembly-layer" data-layer="note">
+                      <small>Character note</small>
+                      <strong>Elian Voss</strong>
+                      <span><b>Role</b> Watchtower keeper</span>
+                      <span><b>Object</b> Brass key</span>
+                      <span><b>Question</b> Why does the bridge bell answer him?</span>
+                  </aside>
+                  <div class="workspace-time assembly-layer" data-layer="time">
+                      <div class="timeline-spine"><i></i></div>
+                      <div class="timeline-event is-current">
+                          <b>01</b><i></i><small>Current chapter</small><span>The Bridge Bell</span>
+                      </div>
+                      <div class="timeline-event">
+                          <b>07</b><i></i><small>Turning point</small><span>Bridge Collapse</span>
+                      </div>
+                      <div class="timeline-event">
+                          <b>12</b><i></i><small>Later event</small><span>Watchtower Signal</span>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <div class="assembly-steps">
+        <header class="assembly-intro">
+          <h2>Make room for the work.</h2>
+          <p>A chapter rail and notes arrive as the draft grows. The timeline illustrates how future planning tools could sit alongside the manuscript.</p>
+        </header>
+          <article class="assembly-step is-active" data-room-step="0">
+              <span>01</span>
+              <h2>Begin with only the page.</h2>
+              <p>
+                  The writing surface is quiet first. No chrome, no ceremony, no structure before it has
+                  earned a place.
+              </p>
+          </article>
+          <article class="assembly-step" data-room-step="1">
+              <span>02</span>
+              <h2>Let chapters appear beside it.</h2>
+              <p>A quiet rail is drawn on the left when the draft needs shape and sequence.</p>
+          </article>
+          <article class="assembly-step" data-room-step="2">
+              <span>03</span>
+              <h2>Keep character notes close.</h2>
+              <p>A margin note opens on the right, near enough to guide the scene without taking over.</p>
+          </article>
+          <article class="assembly-step" data-room-step="3">
+              <span>04</span>
+              <h2>Trace the world underneath.</h2>
+              <p>
+                  A fantasy timeline settles below the manuscript, keeping the larger world visible at the
+                  edge.
+              </p>
+          </article>
+      </div>
+  </section>
+
   <section class="workspace" id="workspace" aria-labelledby="workspace-title" data-workspace>
     <div class="layout">
       <header class="workspace-heading">
@@ -136,12 +219,7 @@
     </div>
   </section>
 
-  <section class="home-return scene" aria-labelledby="return-title">
-    <picture class="scene-picture">
-      <source media="(max-width: 640px)" srcset="/assets/retreat/lamp-close-portrait.webp">
-      <img src="/assets/retreat/lamp-close.webp" srcset="/assets/retreat/lamp-close-720.webp 720w, /assets/retreat/lamp-close.webp 1672w" sizes="100vw"
-        alt="A pencil resting in the lamplight on the open notebook" width="1672" height="941" loading="lazy" decoding="async">
-    </picture>
+  <section class="home-return spatial-close" aria-labelledby="return-title">
     <div class="layout return-layout">
         <h2 id="return-title">Come back<br>to the <em>page.</em></h2>
         <p>Cabin is still taking shape. Read the development notes and see how the writing room is being built.</p>
@@ -164,8 +242,9 @@
 </footer>
 <template data-page-scripts>
   <script type="module" src="/js/retreat.js"></script>
-  <script type="module" src="/js/arrival.js?v=3"></script>
+  <script type="module" src="/js/spatial/refuge.js?v=1"></script>
+  <script type="module" src="/js/assembly.js"></script>
 </template>
-<script type="module" src="/js/router.js?v=retreat-window"></script>
+<script type="module" src="/js/router.js?v=spatial"></script>
 </body>
 </html>

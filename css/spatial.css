@@ -1,0 +1,210 @@
+.world-journey { position: relative; }
+.world-screen { position: relative; min-height: 34rem; isolation: isolate; color: var(--light-ink); background: #26333a; }
+.world-host, .world-host canvas, .world-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world-host { overflow: hidden; z-index: -2; }
+.world-poster { object-fit: cover; object-position: center; }
+.world-host canvas { display: block; }
+.world-live .world-poster { visibility: hidden; }
+.world-screen::after { position: absolute; z-index: -1; content: ''; inset: 0; pointer-events: none; }
+.world-motion .world-screen { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.world-motion [data-world-point] { position: absolute; inset-inline: 0; height: 0; pointer-events: none; }
+[data-world-point] { display: block; }
+
+.refuge .world-screen { display: grid; align-content: center; min-height: 100svh; }
+.refuge .world-screen::after {
+    background: linear-gradient(180deg, rgb(17 23 28 / .47), transparent 19%),
+        linear-gradient(90deg, rgb(12 21 24 / .78), rgb(12 21 24 / .40) 30%, transparent 61%),
+        linear-gradient(0deg, rgb(11 19 23 / .45), transparent 24%);
+}
+.refuge[data-phase='3'] .world-screen::after {
+    background: linear-gradient(90deg, rgb(11 15 16 / .81), rgb(11 15 16 / .56) 27%, transparent 63%),
+        linear-gradient(0deg, rgb(11 15 16 / .41), transparent 24%);
+}
+.refuge.world-motion { min-height: 485svh; }
+.refuge-overlay { padding-block: 7rem 6rem; }
+.refuge-copy { max-width: 45rem; }
+.refuge-copy h1 { font-size: clamp(3.15rem, 5.85vw, 6.72rem); line-height: .99; }
+.refuge-copy h2 { font-size: clamp(2.45rem, 5.8vw, 5.5rem); max-width: 14ch; }
+.refuge-copy p { max-width: 35ch; margin-top: 1.2rem; font-size: clamp(1.04rem, 1.45vw, 1.23rem); color: var(--light-muted); }
+.refuge-copy .button { margin-top: 1.55rem; }
+.refuge[data-phase='1'] .refuge-overlay,
+.refuge[data-phase='2'] .refuge-overlay,
+.refuge[data-phase='3'] .refuge-overlay { align-self: end; padding-bottom: max(8rem, 15vh); }
+.refuge[data-phase='1'] .refuge-copy h2, .refuge[data-phase='2'] .refuge-copy h2 { font-size: clamp(2.2rem, 3.9vw, 4.1rem); }
+.refuge[data-phase='3'] .refuge-copy { max-width: 28rem; }
+.world-waypoints { visibility: hidden; position: absolute; inset: auto 0 0; display: flex; gap: 1.4rem; justify-content: flex-end; padding-block: .5rem; }
+.refuge.world-motion .world-waypoints { visibility: visible; }
+.world-waypoints a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .3em; font-size: .9rem; }
+
+[data-page='home'].has-world .site-header,
+[data-page='roadmap'] .site-header { position: fixed; inset: 0 0 auto; background: linear-gradient(rgb(10 19 24 / .78), rgb(10 19 24 / .12)); color: var(--light-ink); border: 0; }
+[data-page='home'].has-world .site-header.world-header-paper { color: var(--ink); background: var(--paper); border-bottom: 1px solid #d7d6c9; }
+html:has(.world-motion) { scroll-behavior: smooth; }
+html:has([data-page='home'] .world-header-paper) { scroll-padding-top: calc(var(--site-header-height) + 1rem); }
+
+.trail-world { display: grid; grid-template-columns: minmax(0, 1fr); background: #2d3b3d; }
+.trail-world > .world-screen { grid-area: 1 / 1; height: 100svh; top: 0; align-self: start; }
+.trail-world .world-screen::after {
+    background: linear-gradient(90deg, rgb(12 22 25 / .72), rgb(12 22 25 / .42) 23%, transparent 56%),
+        linear-gradient(180deg, rgb(12 22 25 / .39), transparent 25%);
+}
+.trail-content { grid-area: 1 / 1; z-index: 1; min-width: 0; }
+.trail-content .trail-intro {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-block: 7rem 5rem;
+    color: var(--light-ink);
+    pointer-events: none;
+}
+.trail-intro .button { pointer-events: auto; }
+.trail-world:not(.world-motion) .trail-layout { max-width: none; width: 100%; padding-inline: var(--gutter); background: var(--paper); }
+.trail-world:not(.world-motion) .trail-route { max-width: 67rem; margin-inline: auto; }
+
+.trail-world.world-motion .trail-layout { max-width: 90rem; padding: 0; width: min(100% - 2 * var(--gutter),90rem); }
+.trail-world.world-motion .trail-route { margin: 0; border: 0; }
+.trail-world.world-motion .trail-stop {
+    color: var(--light-ink);
+    display: flex;
+    align-content: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: .55rem;
+    border: 0;
+    padding: clamp(4rem, 10vh, 7rem) 0;
+    min-height: max(56svh, 23rem);
+    margin: 0;
+    max-width: 34ch;
+}
+.trail-world.world-motion .trail-stop::before { content: none; }
+.trail-world.world-motion .trail-stage { color: var(--light-muted); }
+.trail-world.world-motion .trail-stage span { display: inline; margin-inline-start: .55rem; }
+.trail-world.world-motion .trail-stop h2 { color: var(--light-ink); font-size: clamp(2.2rem, 3.6vw, 3.65rem); }
+.trail-world.world-motion .trail-stop h2 + p { color: var(--light-muted); margin-top: .8rem; line-height: 1.56; }
+/* The complete list stays available to readers while the current waymark has one visual caption. */
+.trail-world.world-motion .trail-stop > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.trail-focus { display: none; }
+.trail-world.world-motion .trail-focus:not([hidden]) {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    align-content: center;
+    pointer-events: none;
+    padding-block: 6rem 4rem;
+}
+.trail-focus-inner { max-width: 34ch; }
+.trail-focus h2 { font-size: clamp(2.3rem, 4.2vw, 4.35rem); }
+.trail-focus .trail-stage { color: var(--light-muted); margin-bottom: .75rem; }
+.trail-focus.current .trail-stage { color: #ffe2aa; }
+.trail-description { margin-top: 1rem; color: var(--light-muted); line-height: 1.6; }
+.trail-world.world-motion .trail-route { padding-bottom: 17svh; }
+[data-page='roadmap'] .closing-line { padding-top: 5rem; }
+
+.maker-world > .world-screen { display: none; }
+.maker-world.world-live { display: grid; padding: 0; grid-template-columns: minmax(0, 1fr); background: #272a26; }
+.maker-world.world-live > .world-screen { display: block; grid-area: 1 / 1; width: 100%; min-height: min(65svh, 39rem); }
+.maker-world.world-live .world-screen::after { background: linear-gradient(90deg, #191b17d9, #191b171f 60%, transparent); }
+.maker-world.world-live > .layout { grid-area: 1 / 1; z-index: 1; padding-block: 4rem; color: var(--light-ink); }
+.maker-world.world-live .thread-layout :is(.metadata, p:last-child) { color: var(--light-muted); }
+.maker-world.world-live .thread-layout article { max-width: 31ch; }
+.maker-world.world-motion .thread-layout { display: block; margin-top: 9svh; }
+.maker-world.world-motion .thread-layout article { display: flex; flex-direction: column; justify-content: center; min-height: 63svh; padding-block: 3rem; }
+.maker-world.world-motion > .layout > h2 { max-width: 10ch; padding-block: 7svh; }
+.maker-world.world-live:not(.world-motion) { display: block; }
+.maker-world.world-live:not(.world-motion) > .layout { background: var(--linen); color: var(--ink); }
+.maker-world.world-live:not(.world-motion) .thread-layout :is(.metadata, p:last-child) { color: var(--muted); }
+
+.room-assembly {
+    background: #e8e6dc;
+    display: grid;
+    grid-template-columns: minmax(0, 1.47fr) minmax(0, .53fr);
+    column-gap: clamp(2rem, 5vw, 5.5rem);
+    padding-inline: var(--gutter);
+    padding-block: 5rem;
+}
+.room-stage { min-width: 0; align-self: start; }
+.room-assembly.is-assembled .room-stage { position: sticky; top: max(5.5rem, 12vh); }
+.cabin-workspace { padding: clamp(.65rem, 2vw, 1.9rem); background: #b8bdb0; }
+.workspace-shell { position: relative; display: grid; grid-template-columns: minmax(0, .68fr) minmax(0, 2.15fr) minmax(0, .81fr); background: #f9f5e9; min-height: 30rem; overflow: hidden; }
+.workspace-topbar { grid-area: 1 / 1 / 2 / 4; height: 3rem; display: flex; align-items: center; gap: .38rem; padding-inline: .9rem; background: #dfe2d7; color: #2e352e; }
+.workspace-topbar span { margin-inline-start: .37rem; }
+.workspace-topbar i { width: .34rem; height: .34rem; background: #607165; border-radius: 50%; }
+.workspace-page { grid-area: 2 / 2; padding: clamp(1.18rem, 4vw, 3.9rem) clamp(.7rem, 2vw, 1.6rem); min-width: 0; }
+.workspace-page h3 { margin-block: .42rem 1rem; font-size: clamp(1.45rem, 2.6vw, 2.8rem); }
+.workspace-page p { margin-bottom: 1rem; font-family: var(--serif); font-size: .91rem; }
+.workspace-page small { color: #4b5449; }
+.workspace-rail, .workspace-note { display: grid; align-content: start; gap: .61rem; padding: 1.12rem .61rem; background: #e6e9dc; font-size: .76rem; overflow-wrap: anywhere; }
+.workspace-rail { grid-area: 2 / 1; }
+.workspace-note { grid-area: 2 / 3; background: #f0ead7; }
+.workspace-note strong, .workspace-rail b { font-weight: 500; }
+.workspace-time { grid-area: 3 / 1 / 4 / 4; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; padding: .8rem .68rem; background: #e5e8dd; min-width: 0; }
+.timeline-spine { display: none; }
+.timeline-event { display: grid; font-size: .78rem; line-height: 1.36; overflow-wrap: anywhere; }
+.timeline-event b { color: #455349; font-weight: 500; }
+.timeline-event small { color: #51574a; }
+.assembly-steps { min-width: 0; }
+.assembly-intro { padding: .6rem 0 1.7rem; }
+.assembly-intro h2 { font-size: clamp(2.1rem, 3.8vw, 3.9rem); }
+.assembly-intro p { color: var(--muted); margin-top: .8rem; }
+.assembly-step { border-top: 1px solid #acb2a1; padding-block: 1.3rem; }
+.assembly-step h2 { font-size: clamp(1.42rem, 2.24vw, 2.25rem); margin-block: .4rem .65rem; }
+.assembly-step p { color: var(--muted); }
+.assembly-step > span { font-size: .83rem; color: #495748; }
+.room-assembly.is-assembled .assembly-step { min-height: clamp(16rem, 41svh, 30rem); }
+.cabin-workspace[data-assembly-stage='0'] .workspace-rail,
+.cabin-workspace:is([data-assembly-stage='0'],[data-assembly-stage='1']) .workspace-note,
+.cabin-workspace:not([data-assembly-stage='3']) .workspace-time { opacity: 0; transition: opacity .22s; }
+.cabin-workspace .assembly-layer { transition: opacity .35s; }
+.cabin-workspace:not(.is-interactive) .assembly-layer { opacity: 1; }
+
+@media(max-width: 740px) {
+    .refuge.world-motion { min-height: 441svh; }
+    .refuge .world-screen { align-content: end; }
+    .refuge .world-screen::after, .refuge[data-phase='3'] .world-screen::after {
+        background: linear-gradient(180deg, rgb(11 19 23 / .65), transparent 21%, transparent 39%, rgb(11 18 20 / .87) 83%, rgb(10 18 20 / .94));
+    }
+    .refuge-overlay { padding-block: 6rem 5rem; }
+    .refuge-copy h1 { font-size: clamp(2.65rem, 10.5vw, 4.9rem); }
+    .refuge[data-phase='1'] .refuge-overlay,
+    .refuge[data-phase='2'] .refuge-overlay,
+    .refuge[data-phase='3'] .refuge-overlay { padding-bottom: 6rem; }
+    .world-waypoints { justify-content: space-between; gap: .4rem; }
+    .world-waypoints a { font-size: .82rem; }
+    .trail-content .trail-intro { justify-content: end; padding-bottom: 7rem; }
+    .trail-world .world-screen::after {
+        background: linear-gradient(0deg, rgb(12 22 25 / .94), rgb(12 22 25 / .67) 32%, transparent 75%),
+            linear-gradient(180deg, rgb(12 22 25 / .49), transparent 20%);
+    }
+    .trail-world.world-motion .trail-stop { justify-content: end; min-height: max(63svh, 27rem); }
+    .trail-world.world-motion .trail-focus:not([hidden]) { align-content: end; padding-bottom: 4.5rem; }
+    .trail-world.world-motion .trail-route { padding-bottom: 17svh; }
+    .maker-world.world-motion > .layout > h2 { max-width: 16ch; }
+    .maker-world.world-motion .thread-layout article { min-height: 57svh; justify-content: end; }
+    .maker-world.world-live .world-screen::after { background: linear-gradient(0deg, #191b17e6 3%, #191b1761 46%, transparent 75%); }
+    .room-assembly { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 3.5rem; }
+    .room-assembly .room-stage { order: 2; margin-top: 1.25rem; }
+    .room-assembly .assembly-intro { margin-top: 0; }
+    .workspace-shell { min-height: unset; grid-template-columns: minmax(0,.64fr) minmax(0,1.7fr) minmax(0,.66fr); }
+    .workspace-page p { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html:has(.world-motion) { scroll-behavior: auto; }
+    .cabin-workspace .assembly-layer { transition: none; }
+}
+
+
+.spatial-close {
+    display: grid;
+    min-height: 0;
+    background: #263332;
+    color: var(--light-ink);
+}
+.spatial-close .return-layout { padding-block: clamp(3.5rem, 8vw, 7rem); }
