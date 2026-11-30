@@ -1,10 +1,10 @@
 import * as T from '../vendor/three.module.js';
-import { stage } from './view.js';
-import { atmosphere } from './atmosphere.js';
-import { buildCabin, doorCenter } from './cabin.js';
-import { makeLake } from './water.js';
-import { distantRange, forest, grasses, ridge, rocks, surface } from './terrain.js';
-import { randomStream } from './materials.js';
+import { stage } from './view.js?v=2';
+import { atmosphere } from './atmosphere.js?v=2';
+import { buildCabin, doorCenter } from './cabin.js?v=2';
+import { makeLake } from './water.js?v=2';
+import { distantRange, forest, grasses, ridge, rocks, surface } from './terrain.js?v=2';
+import { randomStream } from './materials.js?v=2';
 
 const clamp = T.MathUtils.clamp;
 const smooth = T.MathUtils.smoothstep;
@@ -17,8 +17,8 @@ export function mount(scope) {
 }
 
 function refuge(scope, root, { scene, renderer, camera, materials, compact, onCleanup }) {
-    atmosphere(scene, compact);
-    terrain(scene, materials, compact);
+    const daylight = atmosphere(scene, compact);
+    const forestDetail = terrain(scene, materials, compact);
     const land = buildCabin(scene, materials, scope.body);
     const lake = makeLake(scene, renderer, camera, compact, onCleanup);
     const cameraTrack = new T.CatmullRomCurve3([
@@ -68,6 +68,7 @@ function refuge(scope, root, { scene, renderer, camera, materials, compact, onCl
         camera.fov = mobile ? 64 : 47 - 8 * smooth(progress,.82,1);
         camera.updateProjectionMatrix();
         camera.lookAt(look);
+        forestDetail(camera);
         const door = 1 - smooth(camera.position.z, 3.42, 7.62);
         const movingDoor = Math.abs(door - previousDoor) > .007;
         if (movingDoor || door === 1 || door === 0) {
@@ -76,7 +77,8 @@ function refuge(scope, root, { scene, renderer, camera, materials, compact, onCl
             previousDoor = door;
         }
 
-        const next = progress < .26 ? 0 : progress < .50 ? 1 : progress < .81 ? 2 : 3;
+        const next = progress < .23 ? 0 : progress >= .28 && progress < .42 ? 1
+            : progress >= .57 && progress < .72 ? 2 : progress >= .85 ? 3 : -1;
         if (next !== phase) {
             phase = next;
             root.dataset.phase = String(phase);
@@ -90,7 +92,8 @@ function refuge(scope, root, { scene, renderer, camera, materials, compact, onCl
 
     // The lake is rendered from the mirrored camera. Only camera movement needs a new reflection.
     return {
-        move, animated: true, animate: lake.animate,
+        move, prime: lake.prime, animated: true,
+        animate(time) { lake.animate(time); daylight.animate(time); },
         beforeRender(moved) { if (moved) lake.reflect(); },
     };
 }
@@ -112,11 +115,11 @@ function terrain(scene, materials, compact) {
     const solid = new T.Color('#9b9b84');
     const wet = new T.Color('#5f6d65');
     const soil = new T.Color('#77806d');
-    surface(scene, 'Granite and forested headland', [-75,70,-79,23], compact ? [130,112] : [196,160],
+    surface(scene, 'Granite and forested headland', [-75,70,-79,23], compact ? [104,86] : [160,133],
         coast, materials.forest, (color,x,z,y) => {
             const n = ridge(x*.211 + 19,z*.271);
             color.copy(wet).lerp(soil,smooth(y,-.19,1.8)).lerp(solid,smooth(n,.44,.73)*.69);
-        }, 3.1);
+        }, 3.1, materials.granite.map);
 
     distantRange(scene,{offsetX:-11,offsetZ:-241,width:455,seed:11,scale:1.48,color:'#425b6b'});
     distantRange(scene,{offsetX:-54,offsetZ:-141,width:280,seed:46,scale:1.02,color:'#3e585f',angle:.105});
@@ -141,6 +144,11 @@ function terrain(scene, materials, compact) {
     // A visible rocky point just left of the approach breaks the horizon and gives the boat a sense of scale.
     for (const [x,z,s] of [[-7.7,1.8,1.33],[-5.5,2.7,.93],[-8.8,2.8,.84],[-10.9,5.1,.78],[5.8,-.64,1.6],[7.1,-.86,1.23]]) {
         stone.push([x,Math.max(.05,coast(x,z)),z,s,.63*s,s*.81,rand()*6,.85]);
+        for (let i=0; i<7; i++) {
+            const px=x+(rand()-.5)*1.8*s, pz=z+(rand()-.5)*1.45*s;
+            const y=coast(px,pz), pebble=.06+rand()**2*.27;
+            if(y>.03) stone.push([px,y,pz,pebble,pebble*.56,pebble*.73,rand()*6,.84]);
+        }
     }
     for (let i=0;i<(compact?230:640);i++){
         const x = (rand()-.5)*66;
@@ -164,5 +172,5 @@ function terrain(scene, materials, compact) {
     const rockMesh = rocks(scene,stone,materials.granite);
     if (rockMesh) rockMesh.castShadow=!compact;
     grasses(scene,reeds);
-    forest(scene,trees,compact,materials);
+    return forest(scene,trees,compact,materials);
 }

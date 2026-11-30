@@ -10,6 +10,7 @@ const surfaces = {
     gravel: [0, .93, .064],
     zinc: [.49, .57, .013],
 };
+const mappedGround = new Set(['forest', 'granite', 'gravel']);
 
 export async function loadMaterials(renderer, world) {
     const names = world === 'maker' ? ['oak'] : world === 'trail'
@@ -19,24 +20,39 @@ export async function loadMaterials(renderer, world) {
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const materials = Object.fromEntries(await Promise.all(names.map(async name => {
         const [metalness, roughness, bumpScale] = surfaces[name];
-        const [map, bumpMap] = await Promise.all([
+        const ground = mappedGround.has(name);
+        const [map, relief] = await Promise.all([
             loader.loadAsync('/assets/spatial/' + name + '.webp'),
-            loader.loadAsync('/assets/spatial/' + name + '-relief.webp'),
+            loader.loadAsync('/assets/spatial/' + name + (ground ? '-surface.webp' : '-relief.webp')),
         ]);
         map.colorSpace = T.SRGBColorSpace;
-        for (const texture of [map, bumpMap]) {
+        for (const texture of [map, relief]) {
             texture.wrapS = texture.wrapT = T.RepeatWrapping;
             texture.anisotropy = anisotropy;
         }
-        return [name, new T.MeshStandardMaterial({ map, bumpMap, metalness, roughness, bumpScale, envMapIntensity: .26 })];
+        const detail = ground ? { normalMap: relief, normalScale: new T.Vector2(.64, .64) } : { bumpMap: relief, bumpScale };
+        const surface = new T.MeshStandardMaterial({ map, ...detail, metalness, roughness, envMapIntensity: .31 });
+        return [name, surface];
     })));
     if (world === 'maker') return materials;
-    const foliage = await loader.loadAsync('/assets/spatial/spruce.webp');
+    const [foliage, distant] = await Promise.all([
+        loader.loadAsync('/assets/spatial/spruce.webp?v=2'),
+        loader.loadAsync('/assets/spatial/spruce-distance.webp'),
+    ]);
     foliage.colorSpace = T.SRGBColorSpace;
     foliage.anisotropy = anisotropy;
-    materials.spruce = new T.MeshStandardMaterial({
-        map: foliage, alphaTest: .4, side: T.DoubleSide, color: 0xbdcebb, roughness: .97,
+    materials.spruce = new T.MeshLambertMaterial({
+        map: foliage, alphaTest: .45, side: T.DoubleSide, color: 0xbec9b0,
     });
+    distant.colorSpace = T.SRGBColorSpace;
+    materials.spruceDistance = new T.MeshBasicMaterial({ map: distant, alphaTest: .43, side: T.DoubleSide, color: 0xbcbea9 });
+    materials.spruceDistance.onBeforeCompile = shader => {
+        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+            vec3 eye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz - instanceMatrix[3].xyz;
+            vec3 side = normalize(vec3(eye.z, 0., -eye.x));
+            vec3 transformed = side * position.x + vec3(0., position.y, 0.);
+        `);
+    };
     return materials;
 }
 

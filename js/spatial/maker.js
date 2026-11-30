@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
-import { stage } from './view.js';
-import { material } from './materials.js';
+import { stage } from './view.js?v=2';
+import { material } from './materials.js?v=2';
 
 const v = (x,y,z) => new T.Vector3(x,z,-y);
 
@@ -11,12 +11,12 @@ export function mount(scope) {
 }
 
 async function build(root,{scene,camera,materials,compact}){
-    scene.background=new T.Color('#403e35');
-    scene.fog=new T.FogExp2('#403e35',.026);
+    scene.background=new T.Color('#a4a395');
+    scene.fog=new T.FogExp2('#a4a395',.018);
     const gltf=await new GLTFLoader().loadAsync('/assets/nordic/maker-desk.glb');
     const desk=gltf.scene;
     scene.add(desk);
-    const room=new T.Mesh(new T.PlaneGeometry(200,200),material('#726b57'));
+    const room=new T.Mesh(new T.PlaneGeometry(200,200),material('#8d8879'));
     room.rotation.x=-Math.PI/2;
     room.position.y=-.056;
     room.receiveShadow=true;
@@ -31,15 +31,15 @@ async function build(root,{scene,camera,materials,compact}){
         }
     });
     woodMaterials.forEach(value=>value.dispose());
-    scene.add(new T.HemisphereLight(0xcbd4ce,0x9a7553,1.47));
-    const window=new T.DirectionalLight(0xd7edff,1.68);
+    scene.add(new T.HemisphereLight(0xe9eee9,0xa08c74,2.06));
+    const window=new T.DirectionalLight(0xffedda,2.16);
     window.position.set(-6,10,4);
     window.castShadow=true;
     Object.assign(window.shadow.camera,{left:-7,right:7,top:6,bottom:-6,near:.2,far:25});
-    window.shadow.mapSize.setScalar(compact?1024:2048);
+    window.shadow.mapSize.setScalar(compact?768:1152);
     window.shadow.bias=-.0003;
     window.shadow.normalBias=.021;
-    const lamp=new T.PointLight(0xffc684,116,12,2);
+    const lamp=new T.PointLight(0xffd298,73,12,2);
     lamp.position.set(4.6,4,1.8);
     scene.add(window,lamp);
     const surfaces=['NotebookPage','LaptopScreen','TypewriterPage'];
@@ -59,6 +59,9 @@ async function build(root,{scene,camera,materials,compact}){
     const look=[v(-2.03,0,1.28),v(-2.71,-.27,1.61),v(-.11,.75,2.26),v(2.29,.21,2.58)];
     const lens=new T.CatmullRomCurve3(positions);
     const subject=new T.CatmullRomCurve3(look);
+    const screen=root.querySelector('[data-world-screen]');
+    const titles=roles.map(role=>role.querySelector('h3'));
+    let focused=-2;
     return {
         move(progress) {
             const t=T.MathUtils.clamp(progress,0,1);
@@ -71,6 +74,16 @@ async function build(root,{scene,camera,materials,compact}){
             camera.fov=camera.aspect<.87?52:44;
             camera.updateProjectionMatrix();
             camera.lookAt(target);
+            const readingY=screen.getBoundingClientRect().top+screen.clientHeight*.58;
+            const visible=titles.findIndex(title=> {
+                const {top}=title.getBoundingClientRect();
+                return top >= readingY-screen.clientHeight*.35 && top <= readingY+screen.clientHeight*.25;
+            });
+            if (visible!==focused) {
+                root.toggleAttribute('data-maker-focus', true);
+                roles.forEach((role,i)=>role.toggleAttribute('data-current-thread',i===visible));
+                focused=visible;
+            }
         },
     };
 }

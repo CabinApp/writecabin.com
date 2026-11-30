@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.js';
-import { box, capsule, material, randomStream } from './materials.js';
+import { box, capsule, material, randomStream } from './materials.js?v=2';
 
 export const floorHeight = 1.12;
 export const doorCenter = -.66;
@@ -224,9 +224,9 @@ export function buildCabin(scene, m, host) {
     }
     for(const [i,x] of [-2.8,2.8].entries()) {
         box(building,'Porch lantern',[.14,.27,.13],[x,.26+floorHeight,4.45],iron);
-        const lantern = new T.MeshStandardMaterial({color:0xb4834d,emissive:0xffa44b,emissiveIntensity:2.35});
+        const lantern = new T.MeshStandardMaterial({color:0xb4834d,emissive:0xffb971,emissiveIntensity:1.3});
         box(building,'Lamp behind lantern glass',[.097,.145,.019],[x,floorHeight+.27,4.528],lantern,false);
-        const spot = new T.PointLight(0xffbf7e,3.2,3,2);
+        const spot = new T.PointLight(0xffcf93,1.6,2.6,2);
         spot.position.set(x,1.48,4.63+i*.08);
         scene.add(spot);
     }

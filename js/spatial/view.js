@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
-import { loadMaterials } from './materials.js';
+import { loadMaterials } from './materials.js?v=2';
+import { installHeightFog } from './atmosphere.js?v=2';
 
 export async function stage(scope, root, create) {
     const screen = root.querySelector('[data-world-screen]');
@@ -28,10 +29,9 @@ export async function stage(scope, root, create) {
 
     try {
         renderer = new T.WebGLRenderer({ antialias: !compact, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, compact ? 1 : 1.45));
         renderer.outputColorSpace = T.SRGBColorSpace;
         renderer.toneMapping = T.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.06;
+        renderer.toneMappingExposure = 1.11;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = T.PCFSoftShadowMap;
         renderer.shadowMap.autoUpdate = false;
@@ -42,6 +42,11 @@ export async function stage(scope, root, create) {
         cleanups.push(() => releaseMaterials(materials));
         world = await create({ T, renderer, scene, camera, materials, compact, onCleanup: fn => cleanups.push(fn) });
         if (closed || !scope.active) { releaseScene(scene); return; }
+        installHeightFog(scene);
+        // Compile all levels of detail before any of them can enter the scroll path.
+        uploadTextures(renderer, scene);
+        renderer.compile(scene, camera);
+        world.prime?.();
 
         const syncPosition = () => {
             const viewport = host.clientHeight;
@@ -55,7 +60,9 @@ export async function stage(scope, root, create) {
             const width = host.clientWidth;
             const height = host.clientHeight;
             if (!width || !height) return;
-            renderer.setSize(width, height, false);
+            const budget = compact ? 470000 : 1220000;
+            const density = Math.min(devicePixelRatio || 1, compact ? 1 : 1.32, Math.sqrt(budget / (width * height)));
+            renderer.setDrawingBufferSize(width, height, density);
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
             syncPosition();
@@ -137,6 +144,18 @@ export async function stage(scope, root, create) {
     }
 }
 
+function uploadTextures(renderer, scene) {
+    const textures = new Set();
+    scene.traverse(node => {
+        for (const material of [].concat(node.material || [])) {
+            for (const value of Object.values(material)) {
+                if (value?.isTexture && value.image) textures.add(value);
+            }
+        }
+    });
+    textures.forEach(texture => renderer.initTexture(texture));
+}
+
 function releaseScene(scene) {
     if (!scene) return;
     const geometries = new Set();
@@ -144,6 +163,7 @@ function releaseScene(scene) {
     const textures = new Set([scene.environment]);
     scene.traverse(node => {
         if (node.geometry) geometries.add(node.geometry);
+        if (node.isInstancedMesh) node.dispose();
         if (node.isLight) node.shadow?.dispose();
         for (const material of [].concat(node.material || [])) materials.add(material);
     });

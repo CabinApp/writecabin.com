@@ -1,8 +1,8 @@
 import * as T from '../vendor/three.module.js';
-import { stage } from './view.js';
-import { atmosphere } from './atmosphere.js';
-import { box, material, randomStream } from './materials.js';
-import { distantRange, forest, grasses, ridge, rocks, surface } from './terrain.js';
+import { stage } from './view.js?v=2';
+import { atmosphere } from './atmosphere.js?v=2';
+import { box, material, randomStream } from './materials.js?v=2';
+import { distantRange, forest, grasses, groundMaterial, ridge, rocks, surface } from './terrain.js?v=2';
 
 const { smoothstep, clamp, lerp } = T.MathUtils;
 const start = 16;
@@ -29,18 +29,19 @@ function makeTrail(root, { scene, camera, materials, compact }) {
     const stones = new T.Color('#8f918a');
     const green = new T.Color('#778573');
     const slate = new T.Color('#a4a4a0');
-    surface(scene,'Continuous mountain slope',[-81,77,-149,40],compact?[154,219]:[208,285],height,materials.forest,(c,x,z,y)=>{
+    const banking = (x,z) => height(x,z) - .12 * (1-smoothstep(Math.abs(x-pathX(z)),.7,1.65));
+    surface(scene,'Continuous mountain slope',[-81,77,-149,40],compact?[136,191]:[174,239],banking,materials.forest,(c,x,z,y)=>{
         const apart = x-pathX(z);
         c.copy(green).lerp(stones,smoothstep(apart,1.4,11));
         c.lerp(slate,smoothstep(ridge(x*.23+2,z*.21),.51,.77)*.69);
         c.multiplyScalar(.82 + smoothstep(y,-10,26)*.24);
-    },2.8);
+    },2.8,materials.granite.map);
     distantRange(scene,{offsetX:-59,offsetZ:-184,width:276,scale:1.84,seed:64,angle:.35,color:'#68787b'});
     distantRange(scene,{offsetX:-139,offsetZ:-77,width:239,scale:1.29,seed:35,angle:.65,color:'#566968'});
     distantRange(scene,{offsetX:-37,offsetZ:-211,width:260,scale:1.84,seed:16,color:'#5e7376'});
     const towards = (x,z) => Math.hypot(1,(pathX(z+.1)-pathX(z-.1))/.2)*(x-pathX(z));
     addFootpath(scene,materials.gravel);
-    placeTerrainDetails(scene,materials,compact,towards);
+    const forestDetail = placeTerrainDetails(scene,materials,compact,towards);
 
     const stops = [...root.querySelectorAll('.trail-stop')];
     const stationZ = stops.map((_, i) => start - i*interval);
@@ -69,6 +70,7 @@ function makeTrail(root, { scene, camera, materials, compact }) {
         resize: readLayout,
         move(progress) {
             if (!px.length) readLayout();
+            root.toggleAttribute('data-trail-moving', progress > .09);
             const which = Math.min(px.length-2, Math.max(0, px.findIndex(stop => stop > progress) - 1));
             const index = progress === 1 ? px.length-2 : which;
             const ratio = clamp((progress-px[index])/Math.max(.0001,px[index+1]-px[index]),0,1);
@@ -84,6 +86,7 @@ function makeTrail(root, { scene, camera, materials, compact }) {
             camera.fov = camera.aspect < .83 ? 65 : 51;
             camera.updateProjectionMatrix();
             camera.lookAt(lookX, grade(upcomingZ)+1.38, upcomingZ);
+            forestDetail(camera);
             if (focused !== near) {
                 focused=near;
                 root.dataset.nearStage = String(near+1);
@@ -113,7 +116,7 @@ function addFootpath(scene, source) {
         const width=.98 + .19*Math.sin(z*.5) + .19*ridge(z*.165,6);
         for(let j=0;j<=lateral;j++){
             const x=center+(j/lateral-.5)*2.0*width;
-            points.push(x,height(x,z)+.031,z);
+            points.push(x,height(x,z)+.076,z);
             uvs.push(x/1.85,z/1.85);
             bank.push(j/lateral*2-1);
             if(i<slices && j<lateral){
@@ -129,17 +132,20 @@ function addFootpath(scene, source) {
     g.setAttribute('bank',new T.Float32BufferAttribute(bank,1));
     g.setIndex(indexes);
     g.computeVertexNormals();
-    const mat=source.clone();
+    const mat=groundMaterial(source.clone());
     mat.side=T.DoubleSide;
     mat.transparent=true;
     mat.depthWrite=false;
-    mat.onBeforeCompile = shader => {
+    const grain = mat.onBeforeCompile;
+    mat.customProgramCacheKey = () => 'gravel-path';
+    mat.onBeforeCompile = (shader, renderer) => {
+        grain(shader, renderer);
         shader.vertexShader = 'attribute float bank; varying float edge;\n' + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n edge = bank;');
         shader.fragmentShader = 'varying float edge;\n' + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `
             float pebble = sin(vMapUv.x*94. + sin(vMapUv.y*59.))*sin(vMapUv.y*73.);
-            diffuseColor.a *= 1. - smoothstep(.68, 1., abs(edge) + pebble *.11);
+            diffuseColor.a *= 1. - smoothstep(.64, 1., abs(edge) + pebble *.065);
             #include <alphatest_fragment>
         `);
     };
@@ -182,8 +188,8 @@ function placeTerrainDetails(scene, m, compact, widthFromPath) {
         trees.push([x,height(x,z)-.095,z,.52+rand()**1.45*(side === 1 ? 1.45 : 2.15),rand()*6.28,rand()]);
     }
     rocks(scene,stones,m.granite);
-    grasses(scene,tufts,0x989475);
-    forest(scene,trees,compact,m);
+    grasses(scene,tufts,0xa0a181);
+    return forest(scene,trees,compact,m);
 }
 
 function sign(scene, materials, item, z, index) {

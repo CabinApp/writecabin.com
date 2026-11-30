@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.js';
 
 export function makeLake(scene, renderer, camera, compact, onCleanup) {
-    const size = compact ? 384 : 720;
+    const size = compact ? 320 : 544;
     const target = new T.WebGLRenderTarget(size, Math.round(size * .64), {
         minFilter: T.LinearFilter, magFilter: T.LinearFilter,
         type: T.HalfFloatType, generateMipmaps: false,
@@ -12,8 +12,8 @@ export function makeLake(scene, renderer, camera, compact, onCleanup) {
         reflection: { value: target.texture },
         mirrorMatrix: { value: matrix },
         clock: { value: 0 },
-        skyTint: { value: new T.Color('#648198') },
-        waterTint: { value: new T.Color('#17333e') },
+        skyTint: { value: new T.Color('#adc6c9') },
+        waterTint: { value: new T.Color('#3a646a') },
         mistTint: { value: scene.fog.color },
     };
 
@@ -51,12 +51,12 @@ export function makeLake(scene, renderer, camera, compact, onCleanup) {
                 vec3 normal = normalize(vec3(wave.x, 1., wave.y));
                 float grazing = pow(1.0 - clamp(dot(view, normal), .0, 1.), 3.3);
                 vec2 uv = mirrored.xy / mirrored.w * .5 + .5;
-                vec2 bend = wave * mix(.069, .156, grazing) * waveFade;
+                vec2 bend = wave * mix(.052, .116, grazing) * waveFade;
                 vec3 above = texture2D(reflection, clamp(uv+bend, .002, .998)).rgb;
                 float edge = smoothstep(.0,.065,uv.x)*smoothstep(1.,.935,uv.x)*smoothstep(.0,.055,uv.y)*smoothstep(1.,.94,uv.y);
                 above = mix(skyTint * .54, above, edge);
                 float ripple = .64 + .36*sin(w2+w1*.35);
-                vec3 water = mix(waterTint * (1.0+ripple*.18), above*.89, .31+.62*grazing);
+                vec3 water = mix(waterTint * (1.0+ripple*.12), above*.92, .29+.63*grazing);
                 float sheen = pow(max(0., dot(reflect(-view, normal), normalize(vec3(-.73,.23,-.48)))), 66.);
                 water += vec3(.45,.38,.28)*sheen*.15*waveFade;
                 float fog = 1.0 - exp(-.000076 * distanceToEye*distanceToEye);
@@ -75,9 +75,23 @@ export function makeLake(scene, renderer, camera, compact, onCleanup) {
 
     const mirror = new T.PerspectiveCamera();
     const clippingPlane = new T.Plane(new T.Vector3(0, 1, 0), -.058);
+    const cameraPlane = new T.Plane();
+    const clip = new T.Vector4();
+    const farCorner = new T.Vector4();
     const rotation = new T.Matrix4();
     const direction = new T.Vector3();
     const reflectedTarget = new T.Vector3();
+    function withReflectionTarget(render) {
+        const buffer = renderer.getRenderTarget();
+        mesh.visible = false;
+        renderer.setRenderTarget(target);
+        try { render(); }
+        finally {
+            renderer.setRenderTarget(buffer);
+            mesh.visible = true;
+        }
+    }
+
     function reflect() {
         const y = mesh.position.y;
         if (camera.position.y <= y) return;
@@ -92,16 +106,23 @@ export function makeLake(scene, renderer, camera, compact, onCleanup) {
         mirror.lookAt(reflectedTarget);
         mirror.updateMatrixWorld();
         matrix.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
-        const buffer = renderer.getRenderTarget();
-        const clips = renderer.clippingPlanes;
-        mesh.visible = false;
-        renderer.clippingPlanes = [clippingPlane];
-        renderer.setRenderTarget(target);
-        renderer.render(scene, mirror);
-        renderer.setRenderTarget(buffer);
-        renderer.clippingPlanes = clips;
-        mesh.visible = true;
+        // Make the water plane the reflected camera's near plane. This clips whole
+        // triangles before shading and keeps the same material programs as the main view.
+        cameraPlane.copy(clippingPlane).applyMatrix4(mirror.matrixWorldInverse);
+        clip.set(cameraPlane.normal.x, cameraPlane.normal.y, cameraPlane.normal.z, cameraPlane.constant);
+        farCorner.set(Math.sign(clip.x), Math.sign(clip.y), 1, 1).applyMatrix4(mirror.projectionMatrixInverse);
+        clip.multiplyScalar(2 / clip.dot(farCorner));
+        const projection = mirror.projectionMatrix.elements;
+        projection[2] = clip.x;
+        projection[6] = clip.y;
+        projection[10] = clip.z + 1;
+        projection[14] = clip.w;
+        withReflectionTarget(() => renderer.render(scene, mirror));
     }
 
-    return { reflect, animate: time => { uniforms.clock.value = time; } };
+    return {
+        reflect,
+        prime() { withReflectionTarget(() => renderer.compile(scene, mirror)); },
+        animate(time) { uniforms.clock.value = time; },
+    };
 }
