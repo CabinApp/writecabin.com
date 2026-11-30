@@ -1,53 +1,41 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex">
-  <meta name="description" content="A quiet wrong turn. Find your way back to Cabin.">
-  <title>404 — A quiet wrong turn · Cabin</title>
-  <link rel="icon" href="/assets/logo.png" type="image/png">
-  <link rel="stylesheet" href="/css/retreat.css?v=4">
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex">
+ <meta name="description" content="A quiet wrong turn. Find your way back to Cabin.">
+ <title>404 — A quiet wrong turn · Cabin</title>
+ <link rel="icon" href="/assets/logo.png" type="image/png">
+ <link rel="stylesheet" href="/css/not-found.css">
 </head>
-<body data-page="404" class="ready">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header" data-header>
-  <div class="site-bar">
-    <a class="brand" href="/" aria-label="Cabin home">
-      <img src="/assets/retreat/mark.webp" alt="" width="30" height="30"> <span>Cabin</span>
-    </a>
-    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-      <a href="/">Home</a>
-      <a href="/philosophy">Philosophy</a>
-      <a href="/blog">Blog</a>
-      <a href="/roadmap">Roadmap</a>
-      <a href="/about">About</a>
-    </nav>
+<body data-page="404">
+ <main class="forest-error" id="main">
+  <div class="error-content">
+   <h1 class="sr-only">404 — Page not found</h1>
+   <svg class="forest-digits" viewBox="0 0 760 300" aria-hidden="true">
+    <defs><pattern id="woodgrain" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 4H12M0 10H12" stroke="#f1f4f0" stroke-width="1.5" opacity=".55"/></pattern></defs>
+    <g fill="none" stroke="#718b7c" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M161 48L57 191H190M161 48V251"/>
+     <path d="M599 48L495 191H628M599 48V251" transform="translate(63 0)"/>
+     <path d="M381 41C328 41 301 78 301 150S328 260 381 260S461 222 461 150S434 41 381 41Z"/>
+    </g>
+    <g fill="none" stroke="#9aaa92" stroke-width="2" stroke-linecap="round">
+     <path d="M329 180L356 143L377 169L399 129L438 180M320 202Q373 179 443 204M324 214Q379 193 439 217"/>
+     <path d="M374 93L363 116H385ZM374 108L358 136H390ZM374 135V151"/>
+     <path d="M111 233L99 252H123ZM111 249V261M548 78L536 100H560ZM548 95L531 123H565ZM548 119V137"/>
+     <path d="M53 280Q192 266 257 280M498 280Q619 269 716 280"/>
+    </g>
+    <path d="M150 53L57 181H150Z" fill="url(#woodgrain)" opacity=".5"/>
+   </svg>
+   <p>A little off the trail.</p>
+   <nav aria-label="Find your way back"><a href="/">Back to Cabin <span aria-hidden="true">↗</span></a><button type="button" data-router-back>Go back <span aria-hidden="true">↶</span></button></nav>
   </div>
-</header>
-<main id="main" tabindex="-1">
-  <section class="lost scene" aria-labelledby="lost-title">
-    <picture class="scene-picture">
-      <source media="(max-width: 640px)" srcset="/assets/retreat/lantern-portrait.webp">
-      <img src="/assets/retreat/lantern.webp" srcset="/assets/retreat/lantern-960.webp 960w, /assets/retreat/lantern.webp 1672w" sizes="100vw"
-        alt="An extinguished lantern beside a spruce at the end of a forest path" width="1672" height="941" fetchpriority="high">
-    </picture>
-    <div class="layout lost-inner">
-      <p class="metadata">404 · Page not found</p>
-      <h1 id="lost-title">A quiet <em>wrong turn.</em></h1>
-      <p>This path ends here. The cabin is back by the lake.</p>
-      <div class="lost-actions">
-        <a class="button button-light" href="/">Back to Cabin</a>
-        <button class="text-button" type="button" data-router-back hidden>Go back</button>
-      </div>
-    </div>
-  </section>
-</main>
-
+ </main>
+ <noscript><style>[data-router-back]{display:none}</style></noscript>
 <template data-page-scripts>
-  <script type="module" src="/js/retreat.js"></script>
+
 </template>
-<script type="module" src="/js/router.js?v=spatial"></script>
+<script type="module" src="/js/router.js?v=20261020-reading-progress"></script>
 </body>
 </html>

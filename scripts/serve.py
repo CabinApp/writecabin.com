@@ -14,10 +14,6 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Length',str(len(content)))
         self.end_headers()
         if self.command!='HEAD':self.wfile.write(content)
-class PreviewServer(ThreadingHTTPServer):
-    # A WebGL scene starts several independent material requests at once.
-    request_queue_size = 48
-
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8766);args=parser.parse_args()
-    PreviewServer(('127.0.0.1',args.port),partial(Handler,directory=str(ROOT))).serve_forever()
+    ThreadingHTTPServer(('127.0.0.1',args.port),partial(Handler,directory=str(ROOT))).serve_forever()

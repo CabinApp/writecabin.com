@@ -2,8 +2,8 @@ import {PageScope} from './page-scope.js';
 import {routeMap} from './routes.js';
 
 const cache=new Map(),scripts=new Map(),scrolls=new Map();
-let scope,sequence=0,currentKey=history.state?.cabinKey||crypto.randomUUID();
-let currentRoute;
+let scope,sequence=0,currentKey=history.state?.cabinKey||crypto.randomUUID(),currentPage=document.body.dataset.page;
+let currentURL=location.href;
 let headerObserver;
 history.scrollRestoration='manual';
 history.replaceState({...history.state,cabinKey:currentKey},'',location.href);
@@ -29,7 +29,6 @@ function clean(input){
  if(url.pathname!=='/bouncy-buttons.html')
   url.pathname=url.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');
  if(url.pathname!=='/')url.pathname=url.pathname.replace(/\/+$/,'');
- if(url.pathname==='/bouncy-buttons')url.pathname='/bouncy-buttons.html';
  return url;
 }
 function resolve(url){return routeMap[url.pathname]||{page:'404',source:'/404.html'};}
@@ -42,6 +41,7 @@ async function html(source){
  return text;
 }
 function external(src){
+ src=src.replace('gsap@3.12.5','gsap@3.13.0');
  if(scripts.has(src))return scripts.get(src);
  const promise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.dataset.cabinRuntime='';
@@ -55,7 +55,7 @@ function preload(doc){
  for(const item of items){
   const link=document.createElement('link');
   link.rel=item.type==='module'?'modulepreload':'preload';link.as='script';
-  link.href=new URL(item.getAttribute('src'),location.origin).href;
+  link.href=new URL(item.getAttribute('src').replace('gsap@3.12.5','gsap@3.13.0'),location.origin).href;
   links.push(link);
  }
  // Fetch in parallel; mountScripts still executes dependencies in their declared order.
@@ -74,7 +74,19 @@ async function mountScripts(doc,token){
    if(item.type==='module'){
     const module=await import(src);
     if(token===sequence&&module.mount)await module.mount(scope);
-   }else await external(src);
+   }else if(new URL(src).origin!==location.origin){await external(src);}
+   else{
+    await external(src);
+    if(token!==sequence)return;
+    const scriptPath=new URL(src).pathname;
+    const key=scriptPath.endsWith('/script.js')?'shared':scriptPath.endsWith('/experiences.js')?'experiences':null;
+    if(key){
+     let pending;
+     if(window.gsap){scope.context ||= gsap.context(()=>{});scope.context.add(()=>{pending=window.CabinPageScripts[key](scope)});}
+     else pending=window.CabinPageScripts[key](scope);
+     await pending;
+    }
+   }
   }catch(error){
    if(token===sequence&&scope?.active)console.warn('Cabin kept the readable page available.',error.message);
   }
@@ -101,16 +113,16 @@ async function styles(doc){
   }
  };
 }
-function metadata(doc){
+function metadata(doc,url){
  document.title=doc.title;
  document.querySelectorAll('meta[name="description"],meta[name="robots"],meta[property^="og:"],link[rel="canonical"]').forEach(el=>el.remove());
  doc.querySelectorAll('meta[name="description"],meta[name="robots"],meta[property^="og:"],link[rel="canonical"]').forEach(el=>document.head.append(document.importNode(el,true)));
+ const canonical=document.querySelector('link[rel="canonical"]');
+ if(canonical)canonical.href=location.origin+url.pathname;
 }
 function place(url,y=0){
  if(url.hash){
-  let id=url.hash.slice(1);
-  try{id=decodeURIComponent(id);}catch{}
-  const target=document.getElementById(id);
+  const id=decodeURIComponent(url.hash.slice(1)),target=document.getElementById(id);
   if(target){target.scrollIntoView({behavior:'instant'});return;}
  }
  window.scrollTo({top:y,left:0,behavior:'instant'});
@@ -120,9 +132,12 @@ async function navigate(input,{replace=false,pop=false,initial=false}={}){
  if(!initial&&record.page==='bouncy-buttons'){
   location.assign(url.href);return;
  }
+ if(!initial&&(record.page==='roadmap'||currentPage==='roadmap')){
+  // Roadmap owns its long-running world and Lenis loop; preserve that native lifecycle.
+  location.assign(url.href);return;
+ }
  if(!pop&&!initial)scrolls.set(currentKey,scrollY);
  const nextKey=pop?(history.state?.cabinKey||crypto.randomUUID()):initial?currentKey:crypto.randomUUID();
- const destination=pop?(scrolls.get(nextKey)??0):initial?scrollY:0;
  try{
   const source=initial?null:await html(record.source);
   if(token!==sequence)return;
@@ -137,19 +152,22 @@ async function navigate(input,{replace=false,pop=false,initial=false}={}){
    document.body.replaceWith(body);
    document.documentElement.className='';
    document.documentElement.style.scrollBehavior='';
-   trimStyles();metadata(doc);
+   trimStyles();metadata(doc,url);
   }
   if(!pop){
    const method=replace||initial?'replaceState':'pushState';
    history[method]({cabinKey:nextKey},'',url.href);
   }
-  currentKey=nextKey;currentRoute=url.pathname+url.search;
+  currentKey=nextKey;currentURL=url.href;currentPage=record.page;
   document.body.classList.add('ready');
   observeHeader();
-  scope=new PageScope();
-  await mountScripts(doc,token);
+  if(record.page!=='roadmap'){
+   scope=new PageScope();
+   await mountScripts(doc,token);
+  }
   if(token!==sequence)return;
-  place(url,destination);
+  window.ScrollTrigger?.refresh();
+  place(url,pop?(scrolls.get(currentKey)||0):initial?scrollY:0);
   if(!initial){
    const main=document.querySelector('main');main?.setAttribute('tabindex','-1');main?.focus({preventScroll:true});
   }
@@ -166,40 +184,20 @@ document.addEventListener('click',event=>{
  const url=clean(link.href);
  if(url.origin!==location.origin||/\.(?!html(?:$|\?))[a-z0-9]+$/i.test(url.pathname))return;
  if(url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
- event.preventDefault();
+ event.preventDefault();event.stopImmediatePropagation();
  if(url.href===location.href){place(url);return;}
  navigate(url);
 },true);
 document.addEventListener('pointerover',event=>{
  const link=event.target.closest?.('a[href]');if(!link||link.target==='_blank')return;
  const url=clean(link.href);if(url.origin!==location.origin)return;
- const route=routeMap[url.pathname];if(route&&route.page!=='bouncy-buttons')html(route.source).catch(()=>{});
+ const route=routeMap[url.pathname];if(route&&route.page!=='roadmap')html(route.source).catch(()=>{});
 },{passive:true});
 window.addEventListener('scroll',()=>scrolls.set(currentKey,scrollY),{passive:true});
-window.addEventListener('popstate',()=>{
- const url=clean(location.href);
- if(url.pathname+url.search!==currentRoute){navigate(url,{pop:true});return;}
- const stored=history.state?.cabinKey;
- if(stored===currentKey)return;
- if(stored){
-  currentKey=stored;
-  const saved=scrolls.get(currentKey);
-  // Fragment navigation can still be settling when history dispatches popstate.
-  requestAnimationFrame(()=>{
-   if(currentKey!==stored)return;
-   if(saved===undefined)place(url);
-   else window.scrollTo({top:saved,left:0,behavior:'instant'});
-  });
- }else{
-  currentKey=crypto.randomUUID();
-  history.replaceState({...history.state,cabinKey:currentKey},'',location.href);
- }
-});
+window.addEventListener('popstate',()=>navigate(location.href,{pop:true}));
 const first=clean(location.href);
 const firstRecord=resolve(first);
-const canonical=document.querySelector('link[rel="canonical"]');
-const blogEntryMismatch=firstRecord.page==='blog'&&canonical&&new URL(canonical.href).pathname!==first.pathname;
-if(firstRecord.page!==document.body.dataset.page||blogEntryMismatch){
+if(firstRecord.page!==document.body.dataset.page){
  navigate(first,{replace:true});
 }else{
  navigate(first,{replace:true,initial:true});
