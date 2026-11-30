@@ -184,8 +184,12 @@ window.addEventListener('popstate',()=>{
  if(stored){
   currentKey=stored;
   const saved=scrolls.get(currentKey);
-  if(saved===undefined)place(url);
-  else window.scrollTo({top:saved,left:0,behavior:'instant'});
+  // Fragment navigation can still be settling when history dispatches popstate.
+  requestAnimationFrame(()=>{
+   if(currentKey!==stored)return;
+   if(saved===undefined)place(url);
+   else window.scrollTo({top:saved,left:0,behavior:'instant'});
+  });
  }else{
   currentKey=crypto.randomUUID();
   history.replaceState({...history.state,cabinKey:currentKey},'',location.href);

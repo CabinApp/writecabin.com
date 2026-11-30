@@ -29,18 +29,18 @@ async function run() {
         await navigate(page, '/');
         await page.locator('.film-ready').waitFor({ state: 'attached' });
         const travel = await page.locator('[data-film]').evaluate(story => story.offsetHeight - story.firstElementChild.offsetHeight);
-        const threshold = page.locator('.film-index').getByRole('link', { name: 'The threshold' });
+        const threshold = page.getByRole('link', { name: 'Come inside' });
         await threshold.click();
         await page.waitForURL('**/#inside');
-        await page.waitForFunction(() => document.querySelector('.film-index [aria-current]')?.textContent === 'The threshold');
+        await page.waitForFunction(() => document.querySelector('[data-film]')?.dataset.scene === 'room');
         await page.goBack();
         await page.waitForFunction(() => scrollY < 3);
-        for (const [relative, chapter] of [[.22, 'The shore'], [.45, 'The threshold'], [.73, 'The desk']]) {
+        for (const [relative, chapter] of [[.18, 'shore'], [.96, 'page'], [.55, 'room']]) {
             await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), travel * relative);
-            await page.waitForFunction(name => document.querySelector('.film-index [aria-current]')?.textContent === name, chapter);
+            await page.waitForFunction(name => document.querySelector('[data-film]')?.dataset.scene === name, chapter);
         }
-        assert.match(await page.locator('[data-film-plate="door"]').evaluate(plate => plate.style.transform), /scale\(/);
-        await page.getByRole('link', { name: 'Sit at the desk' }).click();
+        assert.match(await page.locator('[data-film-plate="desk"]').evaluate(plate => plate.style.transform), /scale\(/);
+        await page.getByRole('link', { name: 'Write a line' }).click();
         await page.waitForURL('**/#your-page');
         const manuscript = page.getByRole('textbox', { name: 'Your page' });
         await manuscript.fill('The lake held the last of the light.');
@@ -93,7 +93,7 @@ async function run() {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await navigate(page, '/');
         assert.equal(await page.locator('.film-ready').count(), 0);
-        assert.equal(await page.locator('.threshold-photo').isVisible(), true);
+        assert.equal(await page.getByRole('heading', { name: 'Pull up a chair.' }).isVisible(), true);
         await page.setViewportSize({ width: 390, height: 844 });
         const menu = page.getByRole('button', { name: 'Menu' });
         await menu.focus();

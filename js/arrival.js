@@ -1,130 +1,94 @@
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const mix = (start, end, amount) => start + (end - start) * amount;
-const ease = (value, start, end) => {
+function ease(value, start, end) {
     const amount = clamp((value - start) / (end - start));
     return amount * amount * (3 - 2 * amount);
-};
+}
 
 export function mount(scope) {
     const story = document.querySelector('[data-film]');
     const stage = story.querySelector('.film-stage');
-    const index = story.querySelector('.film-index');
-    const links = [...index.querySelectorAll('a')];
-    const page = story.querySelector('.film-page-wash');
-    const writing = document.querySelector('.writing-layout');
+    const exterior = stage.querySelector('[data-film-plate="lake"]');
+    const interior = stage.querySelector('[data-film-plate="desk"]');
+    const interiorImage = interior.querySelector('img');
+    const shoreCopy = makeCopy(stage.querySelector('[data-film-copy="lake"]'));
+    const roomCopy = makeCopy(stage.querySelector('[data-film-copy="desk"]'));
+    const paper = story.querySelector('.film-page-wash');
     const cut = story.querySelector('.film-cut');
-    const stepInside = story.querySelector('[data-step-inside]');
+    const writing = document.querySelector('.writing-layout');
+    const workspace = document.querySelector('.workspace');
+    const header = document.querySelector('.site-header');
     const markers = [...story.querySelectorAll('[data-film-point]')];
     const fallbackPositions = markers.map(marker => marker.nextElementSibling);
-    const plates = Object.fromEntries([...story.querySelectorAll('[data-film-plate]')].map(plate => [
-        plate.dataset.filmPlate, { plate, image: plate.querySelector('img') },
-    ]));
-    const copies = Object.fromEntries([...story.querySelectorAll('[data-film-copy]')].map(copy => [
-        copy.dataset.filmCopy, { copy, links: [...copy.querySelectorAll('a')] },
-    ]));
-    const extras = [index, page, cut, story.querySelector('.film-approach'),
-        story.querySelector('.film-paper'), plates.door.plate];
-    const preference = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)');
+    const preference = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 600px)');
     const mobile = matchMedia('(max-width: 640px)');
     const explicitReduction = new URLSearchParams(location.search).has('reduced-motion');
     const enabled = () => preference.matches && !explicitReduction && !navigator.connection?.saveData;
     const { requestAnimationFrame, ResizeObserver } = scope.env;
-    let assets;
+    let cover;
+    let desk;
+    let prepared;
     let active = false;
     let scheduled = false;
-    let currentChapter = -1;
-    let box;
+    let stageWidth;
+    let stageHeight;
+    let travel;
+
+    function frame(plate) {
+        const image = plate.querySelector('img');
+        const aspect = image.naturalWidth / image.naturalHeight || 1672 / 941;
+        return { plate, width: Math.max(stageWidth, stageHeight * aspect), height: Math.max(stageHeight, stageWidth / aspect) };
+    }
 
     function measure() {
         if (!active) return;
-        const { clientWidth: width, clientHeight: height } = stage;
-        const travel = story.offsetHeight - height;
-        box = { width, height, travel };
+        stageWidth = stage.clientWidth;
+        stageHeight = stage.clientHeight;
+        travel = story.offsetHeight - stageHeight;
+        cover = frame(exterior);
+        desk = frame(interior);
         markers.forEach(marker => { marker.style.top = `${travel * Number(marker.dataset.filmPoint)}px`; });
-
-        for (const shot of Object.values(plates)) {
-            const aspect = shot.image.naturalWidth / shot.image.naturalHeight || 1672 / 941;
-            shot.width = Math.max(width, height * aspect);
-            shot.height = Math.max(height, width / aspect);
-        }
         paint();
     }
 
-    function lens(shot, zoom, x = .5, y = .5) {
-        const { width, height } = box;
-        const marginX = (zoom - 1) * width / 2;
-        const marginY = (zoom - 1) * height / 2;
-        const shiftX = clamp((.5 - x) * shot.width * zoom, -marginX, marginX);
-        const shiftY = clamp((.5 - y) * shot.height * zoom, -marginY, marginY);
-        shot.plate.style.transform = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) scale(${zoom.toFixed(4)})`;
-    }
-
-    function opacity(element, amount) {
-        element.style.opacity = amount.toFixed(3);
-    }
-
-    function showCopy(shot, amount, rise = 0) {
-        opacity(shot.copy, amount);
-        shot.copy.style.transform = `translateY(${rise.toFixed(2)}px)`;
-        const available = amount > .72;
-        shot.copy.toggleAttribute('data-available', available);
-        shot.links.forEach(link => { link.tabIndex = available ? 0 : -1; });
+    function move({ plate, width, height }, scale, x, y) {
+        const marginX = (scale - 1) * stageWidth / 2;
+        const marginY = (scale - 1) * stageHeight / 2;
+        const shiftX = clamp((.5 - x) * width * scale, -marginX, marginX);
+        const shiftY = clamp((.5 - y) * height * scale, -marginY, marginY);
+        plate.style.transform = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
     }
 
     function paint() {
         scheduled = false;
-        if (!active || !box?.travel) return;
+        if (!active || !travel) return;
         const top = story.getBoundingClientRect().top;
-        const t = clamp(-top / box.travel);
-        scope.body.classList.toggle('is-past-film', t >= .9);
-        writing.style.setProperty('--writing-entry', ease(t, .918, .995).toFixed(3));
-        writing.toggleAttribute('data-writing-available', t >= .96);
-        if (top < -box.travel - box.height || top > box.height) return;
-
+        const t = clamp(-top / travel);
+        const inRoom = t >= .354;
+        const onPage = t >= .823;
         const portrait = mobile.matches;
-        const lakeMove = ease(t, 0, .25);
-        const approachMove = ease(t, .13, .395);
-        const doorMove = ease(t, .495, .686);
-        const deskMove = ease(t, .762, .87);
-        const pageMove = ease(t, .855, 1);
-        const fadeToDoor = ease(t, .312, .402);
-        const settleAtDesk = ease(t, .652, .685);
-        const openPaper = ease(t, .861, .883);
+        story.dataset.scene = onPage ? 'page' : inRoom ? 'room' : 'shore';
+        scope.body.classList.toggle('is-past-film', onPage && workspace.getBoundingClientRect().top > header.offsetHeight / 2);
+        writing.style.setProperty('--writing-entry', ease(t, .842, .931).toFixed(3));
+        writing.toggleAttribute('data-writing-available', t >= .91);
+        if (top < -travel - stageHeight || top > stageHeight) return;
 
-        lens(plates.lake, mix(1, portrait ? 1.46 : 1.67, lakeMove), mix(.5, portrait ? .55 : .67, lakeMove), .505);
-        opacity(plates.approach.plate, ease(t, .126, .2));
-        lens(plates.approach, mix(1.04, portrait ? 1.32 : 1.47, approachMove),
-            mix(.5, portrait ? .62 : .70, approachMove), mix(.5, .54, approachMove));
+        const walk = ease(t, .012, .354);
+        const lean = ease(t, .606, .838);
+        move(cover, mix(1, portrait ? 1.31 : 1.58, walk), mix(.5, portrait ? .54 : .70, walk), .479);
+        move(desk, mix(1.004, portrait ? 1.52 : 1.81, lean), mix(.5, portrait ? .54 : .67, lean), mix(.5, .64, lean));
 
-        // The doorway and the room share the same three panes. Match their position as the jamb passes the lens.
-        const doorZoom = clamp(box.width / (plates.door.width * (portrait ? .72 : .303)), 1.6, 3.45);
-        opacity(plates.door.plate, fadeToDoor);
-        lens(plates.door, mix(1, doorZoom * 1.04, doorMove), mix(.5, portrait ? .555 : .594, doorMove), mix(.5, .452, doorMove));
-        const desk = plates.desk.plate;
-        opacity(desk, settleAtDesk);
-        desk.parentElement.style.setProperty('--desk-light', settleAtDesk.toFixed(3));
-        lens(plates.desk, mix(1.045, portrait ? 2.46 : 3.2, deskMove),
-            mix(.5, .48, deskMove), mix(.5, .718, deskMove));
+        // Cut while dark. Outside and inside never overlap as two photographs.
+        opacity(cut, ease(t, .294, .351) * (1 - ease(t, .361, .423)));
+        opacity(interior, inRoom ? 1 : 0);
+        interior.parentElement.style.setProperty('--desk-light', inRoom ? '1' : '0');
+        showCopy(shoreCopy, 1 - ease(t, .074, .222), -18 * walk);
+        const arrive = ease(t, .416, .481);
+        showCopy(roomCopy, arrive * (1 - ease(t, .622, .749)), 14 * (1 - arrive));
 
-        opacity(plates.paper.plate, openPaper);
-        lens(plates.paper, mix(1, portrait ? 1.72 : 2.19, pageMove), mix(.5, portrait ? .32 : .505, pageMove), .5);
-        opacity(page, ease(t, .938, .994));
-
-        // Let the dark timbers cover the edit between the shore path and the front step.
-        opacity(cut, ease(t, .297, .354) * (1 - ease(t, .361, .43)) * .78);
-        showCopy(copies.lake, 1 - ease(t, .027, .128), -30 * ease(t, .027, .17));
-        showCopy(copies.door, ease(t, .389, .437) * (1 - ease(t, .501, .571)), 18 * (1 - ease(t, .381, .437)));
-        showCopy(copies.desk, ease(t, .675, .725) * (1 - ease(t, .787, .838)), 14 * (1 - ease(t, .675, .725)));
-
-        const indexAmount = 1 - ease(t, .855, .938);
-        opacity(index, indexAmount);
-        index.toggleAttribute('inert', indexAmount < .75);
-        const chapter = t < .368 ? 0 : t < .647 ? 1 : t < .886 ? 2 : 3;
-        if (currentChapter !== chapter) {
-            links[currentChapter]?.removeAttribute('aria-current');
-            links[chapter].setAttribute('aria-current', 'step');
-            currentChapter = chapter;
-        }
+        const open = ease(t, .767, .87);
+        paper.style.setProperty('--paper-radius', `${mix(0, 135, open).toFixed(2)}%`);
+        opacity(paper, ease(t, .783, .824));
     }
 
     function schedule() {
@@ -133,63 +97,69 @@ export function mount(scope) {
         requestAnimationFrame(paint);
     }
 
-    function prepareAssets() {
-        const pending = Object.values(plates).filter(shot => shot.image.dataset.src).map(({ plate, image }) =>
-            new Promise((resolve, reject) => {
-                scope.onCleanup(resolve);
-                scope.listen(image, 'load', resolve, { once: true });
-                scope.listen(image, 'error', reject, { once: true });
-                plate.querySelectorAll('source[data-srcset]').forEach(source => { source.srcset = source.dataset.srcset; });
-                image.src = image.dataset.src;
-            }));
-        return Promise.all(pending);
+    function prepareRoom() {
+        if (interiorImage.complete && interiorImage.naturalWidth) return Promise.resolve(true);
+        return new Promise(resolve => {
+            scope.onCleanup(() => resolve(false));
+            scope.listen(interiorImage, 'load', () => resolve(true), { once: true });
+            scope.listen(interiorImage, 'error', () => resolve(false), { once: true });
+            interiorImage.loading = 'eager';
+        });
     }
 
     function disable() {
         active = false;
-        extras.forEach(element => { element.hidden = true; });
+        cut.hidden = paper.hidden = true;
         story.classList.remove('film-ready');
         scope.body.classList.remove('has-film', 'is-past-film');
-        for (let index = markers.length - 1; index >= 0; index--) {
-            fallbackPositions[index].before(markers[index]);
-        }
+        delete story.dataset.scene;
+        for (let index = markers.length - 1; index >= 0; index--) fallbackPositions[index].before(markers[index]);
         writing.style.removeProperty('--writing-entry');
-        stepInside.href = '#inside';
-        Object.values(plates).forEach(({ plate }) => {
+        for (const plate of [exterior, interior]) {
             plate.style.removeProperty('opacity');
             plate.style.removeProperty('transform');
-        });
-        Object.values(copies).forEach(({ copy, links: controls }) => {
+        }
+        for (const { copy, links } of [shoreCopy, roomCopy]) {
             copy.style.removeProperty('opacity');
             copy.style.removeProperty('transform');
-            controls.forEach(anchor => anchor.removeAttribute('tabindex'));
-        });
+            links.forEach(link => link.removeAttribute('tabindex'));
+        }
     }
 
     async function updateMode() {
         if (!enabled()) { if (active) disable(); return; }
         if (active) return;
-        try {
-            await (assets ??= prepareAssets());
-        } catch {
-            return; // The static journey already has all of its copy and stops.
-        }
-        if (!scope.active || !enabled() || active) return;
+        if (!await (prepared ??= prepareRoom()) || !scope.active || !enabled() || active) return;
         if (scrollY > stage.clientHeight * .65 && !location.hash) return;
-
         active = true;
-        extras.forEach(element => { element.hidden = false; });
+        cut.hidden = paper.hidden = false;
         // Waypoints follow the document while the camera stays pinned to the viewport.
         story.append(...markers);
         scope.body.classList.add('has-film');
         story.classList.add('film-ready');
-        stepInside.href = '#approach';
         measure();
     }
 
     new ResizeObserver(measure).observe(stage);
-    Object.values(plates).forEach(({ image }) => scope.listen(image, 'load', measure));
+    scope.listen(exterior.querySelector('img'), 'load', measure);
+    scope.listen(interiorImage, 'load', measure);
     scope.listen(window, 'scroll', schedule, { passive: true });
     scope.listen(preference, 'change', updateMode);
     return updateMode();
+}
+
+function opacity(element, amount) {
+    element.style.opacity = amount.toFixed(3);
+}
+
+function makeCopy(copy) {
+    return { copy, links: [...copy.querySelectorAll('a')] };
+}
+
+function showCopy({ copy, links }, amount, rise) {
+    opacity(copy, amount);
+    copy.style.transform = `translateY(${rise.toFixed(2)}px)`;
+    const available = amount > .72;
+    copy.toggleAttribute('data-available', available);
+    links.forEach(link => { link.tabIndex = available ? 0 : -1; });
 }
