@@ -29,6 +29,12 @@ async function run() {
         await navigate(page, '/');
         await page.locator('.film-ready').waitFor({ state: 'attached' });
         const travel = await page.locator('[data-film]').evaluate(story => story.offsetHeight - story.firstElementChild.offsetHeight);
+        const threshold = page.locator('.film-index').getByRole('link', { name: 'The threshold' });
+        await threshold.click();
+        await page.waitForURL('**/#inside');
+        await page.waitForFunction(() => document.querySelector('.film-index [aria-current]')?.textContent === 'The threshold');
+        await page.goBack();
+        await page.waitForFunction(() => scrollY < 3);
         for (const [relative, chapter] of [[.22, 'The shore'], [.45, 'The threshold'], [.73, 'The desk']]) {
             await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), travel * relative);
             await page.waitForFunction(name => document.querySelector('.film-index [aria-current]')?.textContent === name, chapter);

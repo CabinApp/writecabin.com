@@ -3,6 +3,7 @@ import {routeMap} from './routes.js';
 
 const cache=new Map(),scripts=new Map(),scrolls=new Map();
 let scope,sequence=0,currentKey=history.state?.cabinKey||crypto.randomUUID();
+let currentRoute;
 let headerObserver;
 history.scrollRestoration='manual';
 history.replaceState({...history.state,cabinKey:currentKey},'',location.href);
@@ -142,7 +143,7 @@ async function navigate(input,{replace=false,pop=false,initial=false}={}){
    const method=replace||initial?'replaceState':'pushState';
    history[method]({cabinKey:nextKey},'',url.href);
   }
-  currentKey=nextKey;
+  currentKey=nextKey;currentRoute=url.pathname+url.search;
   document.body.classList.add('ready');
   observeHeader();
   scope=new PageScope();
@@ -175,7 +176,21 @@ document.addEventListener('pointerover',event=>{
  const route=routeMap[url.pathname];if(route&&route.page!=='bouncy-buttons')html(route.source).catch(()=>{});
 },{passive:true});
 window.addEventListener('scroll',()=>scrolls.set(currentKey,scrollY),{passive:true});
-window.addEventListener('popstate',()=>navigate(location.href,{pop:true}));
+window.addEventListener('popstate',()=>{
+ const url=clean(location.href);
+ if(url.pathname+url.search!==currentRoute){navigate(url,{pop:true});return;}
+ const stored=history.state?.cabinKey;
+ if(stored===currentKey)return;
+ if(stored){
+  currentKey=stored;
+  const saved=scrolls.get(currentKey);
+  if(saved===undefined)place(url);
+  else window.scrollTo({top:saved,left:0,behavior:'instant'});
+ }else{
+  currentKey=crypto.randomUUID();
+  history.replaceState({...history.state,cabinKey:currentKey},'',location.href);
+ }
+});
 const first=clean(location.href);
 const firstRecord=resolve(first);
 const canonical=document.querySelector('link[rel="canonical"]');

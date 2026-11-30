@@ -15,6 +15,7 @@ export function mount(scope) {
     const cut = story.querySelector('.film-cut');
     const stepInside = story.querySelector('[data-step-inside]');
     const markers = [...story.querySelectorAll('[data-film-point]')];
+    const fallbackPositions = markers.map(marker => marker.nextElementSibling);
     const plates = Object.fromEntries([...story.querySelectorAll('[data-film-plate]')].map(plate => [
         plate.dataset.filmPlate, { plate, image: plate.querySelector('img') },
     ]));
@@ -149,6 +150,9 @@ export function mount(scope) {
         extras.forEach(element => { element.hidden = true; });
         story.classList.remove('film-ready');
         scope.body.classList.remove('has-film', 'is-past-film');
+        for (let index = markers.length - 1; index >= 0; index--) {
+            fallbackPositions[index].before(markers[index]);
+        }
         writing.style.removeProperty('--writing-entry');
         stepInside.href = '#inside';
         Object.values(plates).forEach(({ plate }) => {
@@ -175,6 +179,8 @@ export function mount(scope) {
 
         active = true;
         extras.forEach(element => { element.hidden = false; });
+        // Waypoints follow the document while the camera stays pinned to the viewport.
+        story.append(...markers);
         scope.body.classList.add('has-film');
         story.classList.add('film-ready');
         stepInside.href = '#approach';
