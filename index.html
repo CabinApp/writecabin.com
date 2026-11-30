@@ -1,281 +1,201 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Cabin - A quiet place for stories to grow</title>
-        <meta
-            name="description"
-            content="Cabin is a local-first writing environment that begins with a blank page and grows only when your story needs more."
-        />
-        <link rel="canonical" href="https://writecabin.com/" />
-        <meta property="og:title" content="Cabin - A quiet place for stories to grow" />
-        <meta
-            property="og:description"
-            content="A local-first writing environment that begins with a blank page and grows only when your story needs more."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://writecabin.com/" />
-        <meta property="og:image" content="https://writecabin.com/assets/logo.png" />
-        <link rel="icon" type="image/png" href="/assets/logo.png" />
-        <link rel="apple-touch-icon" href="/assets/logo.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="preload" as="image" href="/assets/nordic/refuge.webp" fetchpriority="high" />
-        <link rel="preload" as="fetch" href="/assets/nordic/refuge-walkthrough.glb?v=454574f50d4d" crossorigin />
-        <link rel="modulepreload" href="/js/walkthrough.js" />
-        <link rel="modulepreload" href="/js/vendor/three.module.js" />
-        <link rel="modulepreload" href="/js/vendor/GLTFLoader.js" />
-        <link rel="modulepreload" href="/js/vendor/BufferGeometryUtils.js" />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;450;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="stylesheet" href="/styles.css?v=20260910" />
-        <link rel="stylesheet" href="/css/experiences.css" />
-        <link rel="stylesheet" href="/css/navigation.css" />
-        <link rel="stylesheet" href="/css/walkthrough.css" />
-        <noscript
-            ><style>
-                body {
-                    opacity: 1;
-                }
-            </style></noscript
-        >
-    </head>
-    <body data-page="home">
-        <div class="paper-grain" aria-hidden="true"></div>
-        <a class="skip-link" href="#main">Skip to content</a>
-        <header class="site-header scenic-nav" data-header>
-            <a class="brand" href="/" aria-label="Cabin home"
-                ><img src="/assets/logo.png" alt="" class="brand-mark" /><span>Cabin</span></a
-            >
-            <nav class="site-nav" aria-label="Primary navigation">
-                <a href="/" aria-current="page">Home</a>
-                <a href="/philosophy">Philosophy</a>
-                <a href="/blog">Blog</a>
-                <a href="/roadmap">Roadmap</a>
-                <a href="/about">About</a>
-            </nav>
-        </header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabin - A quiet place for stories to grow</title>
+  <meta name="description" content="Cabin is a local-first writing environment that begins with a blank page and grows only when your story needs more." />
+  <link rel="canonical" href="https://writecabin.com/" />
+  <meta property="og:title" content="Cabin - A quiet place for stories to grow" />
+  <meta property="og:description" content="A local-first writing environment that begins with a blank page and grows only when your story needs more." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://writecabin.com/" />
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="apple-touch-icon" href="/assets/logo.png" />
+  <meta property="og:image" content="https://writecabin.com/assets/retreat/social.jpg">
+  <link rel="stylesheet" href="/css/retreat.css?v=1">
+</head>
+<body data-page="home" class="ready">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <div class="site-bar">
+    <a class="brand" href="/" aria-label="Cabin home">
+      <img src="/assets/retreat/mark.webp" alt="" width="30" height="30"> <span>Cabin</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+      <a href="/" aria-current="page">Home</a>
+      <a href="/philosophy">Philosophy</a>
+      <a href="/blog">Blog</a>
+      <a href="/roadmap">Roadmap</a>
+      <a href="/about">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="arrival-story" data-film>
+    <div class="film-stage">
+  <section class="lake scene" aria-labelledby="home-title" data-lake>
+    <picture class="scene-picture" data-film-plate="lake">
+      <source media="(max-width: 640px)" srcset="/assets/retreat/lake-portrait.webp">
+      <img src="/assets/retreat/lake.webp"
+        srcset="/assets/retreat/lake-960.webp 960w, /assets/retreat/lake.webp 1672w" sizes="100vw"
+        alt="A small cabin on the wooded shore of a still Scandinavian lake" width="1672" height="941" fetchpriority="high">
+    </picture>
+    <div class="layout lake-inner" data-film-copy="lake">
+      <div class="lake-copy">
+        <h1 id="home-title">A room<br>for your <em>words.</em></h1>
+        <p>Cabin is local-first writing software that starts with a blank page and makes room as your work grows.</p>
+      <a class="button button-light" href="#inside" data-step-inside>Step inside</a>
+      </div>
+    </div>
+  </section>
 
-        <main id="main" class="home-room">
-            <section class="refuge-journey" data-refuge-journey aria-label="A walk into Cabin">
-                <div class="refuge-stage">
-                    <div class="refuge-world" data-refuge-world aria-hidden="true"></div>
-                    <div class="refuge-fallback" data-refuge-fallback>
-                        <img
-                            src="/assets/nordic/refuge.webp"
-                            alt="Cabin among Scandinavian mountains."
-                            width="1800"
-                            height="1200"
-                        />
-                    </div>
-                    <div class="refuge-shade" aria-hidden="true"></div>
-                    <div class="walk-copy" data-walk-copy="0" data-home-intro>
-                        <p class="eyebrow">A local-first writing environment</p>
-                        <h1 id="home-title">A quiet place<br />for stories <em>to grow.</em></h1>
-                        <p>Leave the noise behind.<br />There’s a room here for your story.</p>
-                    </div>
-                    <div class="walk-copy" data-walk-copy="1" hidden>
-                        <p class="eyebrow">01 / Across the water</p>
-                        <h2>A little further<br />from the noise.</h2>
-                        <p>Space to think. Time to find the next sentence.</p>
-                    </div>
-                    <div class="walk-copy walk-copy-small" data-walk-copy="2" hidden>
-                        <p class="eyebrow">02 / At the threshold</p>
-                        <h2>Make yourself<br />at home.</h2>
-                        <p>No ceremony. No structure before you need it.</p>
-                    </div>
-                    <div class="walk-copy walk-copy-small" data-walk-copy="3" hidden>
-                        <p class="eyebrow">03 / Just the page</p>
-                        <h2>The world outside.<br />Your story within.</h2>
-                        <p>Begin with the page. Let the rest arrive slowly.</p>
-                    </div>
-                </div>
-            </section>
+  <div class="film-approach scene" aria-hidden="true" hidden>
+    <picture class="scene-picture" data-film-plate="approach">
+      <source media="(max-width: 640px)" data-srcset="/assets/retreat/approach-portrait.webp">
+      <img data-src="/assets/retreat/approach.webp" alt="" width="1672" height="941" decoding="async">
+    </picture>
+  </div>
+  <span class="film-marker" id="approach" data-film-point=".235" aria-hidden="true"></span>
+  <span class="film-marker" id="inside" data-film-point=".44" aria-hidden="true"></span>
+  <section class="threshold" aria-labelledby="inside-title">
+    <picture class="film-door scene-picture" data-film-plate="door" aria-hidden="true" hidden>
+      <source media="(max-width: 640px)" data-srcset="/assets/retreat/door-portrait.webp">
+      <img data-src="/assets/retreat/door.webp" alt="" width="1672" height="941" decoding="async">
+    </picture>
+    <div class="layout threshold-layout">
+      <div class="threshold-copy" data-film-copy="door">
+        <h2 id="inside-title">The room is <em>yours.</em></h2>
+        <p>A desk and a page are enough to begin. As the story grows, give its chapters, notes and research a place of their own. Leave the rest of the room empty.</p>
+        <a class="text-link" href="/philosophy">Read the philosophy</a>
+      </div>
+      <figure class="threshold-photo">
+        <img src="/assets/retreat/threshold.webp" srcset="/assets/retreat/threshold-720.webp 720w, /assets/retreat/threshold.webp 960w" sizes="(max-width: 640px) 90vw, 45vw" alt="An open timber doorway looking into the lakeside writing room"
+          width="960" height="1200" loading="lazy" decoding="async">
+      </figure>
+    </div>
+  </section>
 
-            <section
-                class="room-assembly"
-                id="room-assembles"
-                data-room-assembly
-                aria-label="How Cabin grows with a story"
-            >
-                <div class="room-stage">
-                    <div class="cabin-workspace" data-assembly-stage="0" aria-hidden="true">
-                        <div class="workspace-glow"></div>
-                        <div class="workspace-shell">
-                            <div class="workspace-topbar"><i></i><i></i><i></i><span>The Ash Valley</span></div>
-                            <div class="workspace-rail assembly-layer" data-layer="rail">
-                                <small>Part I</small>
-                                <b>The Ash Valley</b>
-                                <span>The Lantern Road</span>
-                                <span>Under the North Gate</span>
-                            </div>
-                            <article class="workspace-page">
-                                <small>Chapter One</small>
-                                <h3>The first morning arrived quietly.</h3>
-                                <p>
-                                    The mountain kept its secrets beneath a white fold of weather. Elian waited by the
-                                    cold stove, listening for the bell that only rang when someone crossed the old
-                                    bridge.
-                                </p>
-                                <p>When it came, the sound was small and silver. Not a warning. Not yet.</p>
-                                <i></i>
-                            </article>
-                            <aside class="workspace-note assembly-layer" data-layer="note">
-                                <small>Character note</small>
-                                <strong>Elian Voss</strong>
-                                <span><b>Role</b> Watchtower keeper</span>
-                                <span><b>Object</b> Brass key</span>
-                                <span><b>Question</b> Why does the bridge bell answer him?</span>
-                            </aside>
-                            <div class="workspace-time assembly-layer" data-layer="time">
-                                <div class="timeline-spine"><i></i></div>
-                                <div class="timeline-event is-current">
-                                    <b>01</b><i></i><small>Current chapter</small><span>The Bridge Bell</span>
-                                </div>
-                                <div class="timeline-event">
-                                    <b>07</b><i></i><small>Turning point</small><span>Bridge Collapse</span>
-                                </div>
-                                <div class="timeline-event">
-                                    <b>12</b><i></i><small>Later event</small><span>Watchtower Signal</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+  <span class="film-marker" id="at-the-desk" data-film-point=".71" aria-hidden="true"></span>
+  <section class="desk-scene scene" aria-labelledby="desk-title">
+    <picture class="scene-picture" data-film-plate="desk">
+      <source media="(max-width: 640px)" srcset="/assets/retreat/desk-portrait.webp">
+      <img src="/assets/retreat/desk.webp" srcset="/assets/retreat/desk-960.webp 960w, /assets/retreat/desk.webp 1672w"
+        sizes="100vw" width="1672" height="941" loading="lazy" decoding="async"
+        alt="An open notebook and a mug on the oak desk beneath the cabin’s lake-facing window">
+    </picture>
+    <div class="layout desk-scene-inner" data-film-copy="desk">
+      <h2 class="sr-only" id="desk-title">The writing desk</h2>
+      <a class="button button-light" href="#your-page">Sit at the desk</a>
+    </div>
+  </section>
+    <div class="film-paper scene" aria-hidden="true" hidden>
+      <picture class="scene-picture" data-film-plate="paper">
+        <source media="(max-width: 640px)" data-srcset="/assets/retreat/paper-portrait.webp">
+        <img data-src="/assets/retreat/paper.webp" alt="" width="1672" height="941" decoding="async">
+      </picture>
+    </div>
+    <div class="film-page-wash" aria-hidden="true" hidden></div>
+    <div class="film-cut" aria-hidden="true" hidden></div>
+    <nav class="film-index layout" aria-label="Scenes" hidden>
+      <a href="#main" aria-current="step">The shore</a>
+      <a href="#inside">The threshold</a>
+      <a href="#at-the-desk">The desk</a>
+      <a href="#your-page">Write here</a>
+    </nav>
+    </div>
+  </div>
 
-                <div class="assembly-steps">
-                    <article class="assembly-step is-active" data-room-step="0">
-                        <span>01</span>
-                        <h2>Begin with only the page.</h2>
-                        <p>
-                            The writing surface is quiet first. No chrome, no ceremony, no structure before it has
-                            earned a place.
-                        </p>
-                    </article>
-                    <article class="assembly-step" data-room-step="1">
-                        <span>02</span>
-                        <h2>Let chapters appear beside it.</h2>
-                        <p>A quiet rail is drawn on the left when the draft needs shape and sequence.</p>
-                    </article>
-                    <article class="assembly-step" data-room-step="2">
-                        <span>03</span>
-                        <h2>Keep character notes close.</h2>
-                        <p>A margin note opens on the right, near enough to guide the scene without taking over.</p>
-                    </article>
-                    <article class="assembly-step" data-room-step="3">
-                        <span>04</span>
-                        <h2>Trace the world underneath.</h2>
-                        <p>
-                            A fantasy timeline settles below the manuscript, keeping the larger world visible at the
-                            edge.
-                        </p>
-                    </article>
-                </div>
-            </section>
+  <section class="writing-desk" id="your-page" aria-labelledby="page-title">
+    <div class="layout writing-layout">
+      <div class="writing-intro">
+        <h2 id="page-title">Keep a page here.</h2>
+        <p>Leave a thought or start a paragraph. This page stays in this browser, ready for you when you return.</p>
+      </div>
+      <div class="manuscript">
+        <label for="manuscript-text">Your page</label>
+        <textarea id="manuscript-text" maxlength="20000" placeholder="What’s on your mind?"
+          aria-describedby="manuscript-status" disabled></textarea>
+        <div class="manuscript-footer">
+          <p id="manuscript-status" role="status">Enable JavaScript to write and save a page here.</p>
+          <button type="button" class="text-button" data-download-page hidden disabled>Save as text</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            <section class="home-principles" aria-labelledby="principles-title">
-                <header class="principles-prologue">
-                    <p class="eyebrow">Why Cabin exists</p>
-                    <h2 id="principles-title">
-                        Most writing software asks you to manage the tool before you can hear the sentence.
-                    </h2>
-                    <p>
-                        Cabin is built against that interruption. Structure is useful. Ownership matters. Assistance can
-                        help. But the writing must stay in the center of the room.
-                    </p>
-                </header>
-                <div class="principle-windows">
-                    <article class="principle-window" data-tilt-card>
-                        <span>01 / Manuscript</span>
-                        <h3>Writing comes first.</h3>
-                        <p>The manuscript remains central. Everything else is furniture around the work.</p>
-                        <i aria-hidden="true">Aa</i>
-                    </article>
-                    <article class="principle-window" data-tilt-card>
-                        <span>02 / Structure</span>
-                        <h3>Complexity is invited, never imposed.</h3>
-                        <p>Panels arrive slowly, only when the story asks for structure.</p>
-                        <i aria-hidden="true">+</i>
-                    </article>
-                    <article class="principle-window" data-tilt-card>
-                        <span>03 / Ownership</span>
-                        <h3>Your work stays yours.</h3>
-                        <p>Local folders, readable files and open exports keep ownership visible.</p>
-                        <i aria-hidden="true">↘</i>
-                    </article>
-                    <article class="principle-window" data-tilt-card>
-                        <span>04 / Quiet</span>
-                        <h3>Calm before clever.</h3>
-                        <p>Cabin should feel like a room prepared for thought, not a machine demanding management.</p>
-                        <i aria-hidden="true">○</i>
-                    </article>
-                    <article class="principle-window" data-tilt-card>
-                        <span>05 / Editor</span>
-                        <h3>AI may question the work. It does not author it.</h3>
-                        <p>It can notice grammar, pacing and continuity. The voice stays human.</p>
-                        <i aria-hidden="true">?</i>
-                    </article>
-                </div>
-            </section>
+  <section class="workspace" id="workspace" aria-labelledby="workspace-title" data-workspace>
+    <div class="layout">
+      <header class="workspace-heading">
+        <div>
+          <p class="metadata">Inside the Cabin app</p>
+          <h2 id="workspace-title">Start with the page.</h2>
+        </div>
+        <p>Cabin keeps the manuscript within reach as you bring in the tools the work calls for.</p>
+      </header>
+      <div class="workspace-tabs" role="tablist" aria-label="App preview" hidden>
+        <button type="button" id="tab-focus" role="tab" aria-controls="view-focus" aria-selected="true">Deep Writing</button>
+        <button type="button" id="tab-writing" role="tab" aria-controls="view-writing" aria-selected="false" tabindex="-1">Manuscript</button>
+        <button type="button" id="tab-formatting" role="tab" aria-controls="view-formatting" aria-selected="false" tabindex="-1">Formatting</button>
+        <button type="button" id="tab-notes" role="tab" aria-controls="view-notes" aria-selected="false" tabindex="-1">Notes</button>
+      </div>
+      <figure class="workspace-frame" id="view-focus">
+        <img src="/assets/product/dawn-focus.webp" alt="Cabin’s Deep Writing view with the manuscript centred and the page tree hidden"
+          width="1440" height="1000" loading="lazy" decoding="async">
+        <figcaption><strong>Deep Writing</strong><span>Hide the navigation and stay with the sentence.</span>
+          <a class="text-link" href="/assets/product/dawn-focus.webp" target="_blank" rel="noopener">Open full-size image</a></figcaption>
+      </figure>
+      <figure class="workspace-frame" id="view-writing">
+        <img src="/assets/product/dawn-writing.webp" alt="Cabin’s manuscript with a tree of chapters and pages beside it"
+          width="1440" height="1000" loading="lazy" decoding="async">
+        <figcaption><strong>Manuscript</strong><span>Bring the page tree back when you need to move between chapters or rearrange a draft.</span>
+          <a class="text-link" href="/assets/product/dawn-writing.webp" target="_blank" rel="noopener">Open full-size image</a></figcaption>
+      </figure>
+      <figure class="workspace-frame" id="view-formatting">
+        <img src="/assets/product/dawn-formatting.webp" alt="Cabin’s small formatting toolbar beside a text selection in the manuscript"
+          width="1440" height="1000" loading="lazy" decoding="async">
+        <figcaption><strong>Formatting</strong><span>Tools appear by the text while you work, then clear the page again.</span>
+          <a class="text-link" href="/assets/product/dawn-formatting.webp" target="_blank" rel="noopener">Open full-size image</a></figcaption>
+      </figure>
+      <figure class="workspace-frame" id="view-notes">
+        <img src="/assets/product/dawn-notes.webp" alt="Cabin’s notes workspace with a note and its reference fields open beside the manuscript"
+          width="1380" height="950" loading="lazy" decoding="async">
+        <figcaption><strong>Notes</strong><span>Keep references and notes beside a draft, then return to the manuscript on its own.</span>
+          <a class="text-link" href="/assets/product/dawn-notes.webp" target="_blank" rel="noopener">Open full-size image</a></figcaption>
+      </figure>
+    </div>
+  </section>
 
-            <section class="home-status" aria-labelledby="status-title">
-                <div class="status-blueprint" aria-hidden="true">
-                    <div class="blueprint-board">
-                        <header><span>Cabin / Product definition</span><b>04</b></header>
-                        <svg viewBox="0 0 600 420" preserveAspectRatio="none">
-                            <path
-                                class="blueprint-grid"
-                                d="M100 0V420M200 0V420M300 0V420M400 0V420M500 0V420M0 84H600M0 168H600M0 252H600M0 336H600"
-                            />
-                            <path
-                                class="blueprint-route"
-                                d="M86 210 C155 210 158 116 232 116 S318 304 384 304 S454 210 522 210"
-                            />
-                            <circle cx="86" cy="210" r="9" />
-                            <circle cx="232" cy="116" r="9" />
-                            <circle cx="384" cy="304" r="9" />
-                            <circle cx="522" cy="210" r="9" />
-                        </svg>
-                        <div class="blueprint-label label-workflow">
-                            <small>01</small><strong>Workflows</strong><span>How writing moves</span>
-                        </div>
-                        <div class="blueprint-label label-files">
-                            <small>02</small><strong>File model</strong><span>How work stays yours</span>
-                        </div>
-                        <div class="blueprint-label label-interface">
-                            <small>03</small><strong>Interface</strong><span>How the room responds</span>
-                        </div>
-                        <footer><i></i><span>Defining before developing</span></footer>
-                    </div>
-                </div>
-                <div>
-                    <p class="eyebrow">The project today</p>
-                    <h2 id="status-title">Cabin is currently in product design.</h2>
-                    <p>Its workflows, file model and interface are being defined before development begins.</p>
-                    <nav class="inline-links" aria-label="Learn more about Cabin">
-                        <a href="/philosophy">Philosophy</a>
-                        <a href="/roadmap">Roadmap</a>
-                        <a href="/blog">Blog</a>
-                    </nav>
-                </div>
-            </section>
-
-            <section class="home-coda" aria-label="Cabin design aim">
-                <div class="coda-door" aria-hidden="true"><span></span></div>
-                <p>The software should disappear,<br /><em>leaving only the story.</em></p>
-            </section>
-        </main>
-
-        <template data-page-scripts>
-            <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-            <script src="/script.js?v=20261020-reading-progress"></script>
-            <script src="/js/experiences.js"></script>
-            <script type="module" src="/js/walkthrough.js"></script>
-        </template>
-        <script type="module" src="/js/router.js?v=20261020-reading-progress"></script>
-    </body>
+  <section class="home-return scene" aria-labelledby="return-title">
+    <picture class="scene-picture">
+      <img src="/assets/retreat/lamplight.webp" srcset="/assets/retreat/lamplight-720.webp 720w, /assets/retreat/lamplight.webp 1200w" sizes="100vw"
+        alt="Lamplight on the desk as dusk settles across the lake" width="1200" height="900" loading="lazy" decoding="async">
+    </picture>
+    <div class="layout return-layout">
+        <h2 id="return-title">Come back<br>to the <em>page.</em></h2>
+        <p>Cabin is still taking shape. Read the development notes and see how the writing room is being built.</p>
+        <a class="button button-light" href="/blog">Read the blog</a>
+        <a class="text-link" href="/roadmap">See the roadmap</a>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="layout footer-inner">
+    <a class="footer-brand" href="/">Cabin</a>
+    <p>Local-first writing software.</p>
+    <nav aria-label="Footer">
+      <a href="/philosophy">Philosophy</a>
+      <a href="/blog">Blog</a>
+      <a href="/roadmap">Roadmap</a>
+      <a href="/about">About</a>
+    </nav>
+  </div>
+</footer>
+<template data-page-scripts>
+  <script type="module" src="/js/retreat.js"></script>
+  <script type="module" src="/js/arrival.js"></script>
+</template>
+<script type="module" src="/js/router.js?v=retreat"></script>
+</body>
 </html>
