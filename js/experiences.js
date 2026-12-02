@@ -82,13 +82,6 @@ window.CabinPageScripts.experiences = (scope) => {
 
     if (!reduced && window.gsap) {
       if (window.ScrollTrigger) window.gsap.registerPlugin(window.ScrollTrigger);
-      window.gsap.from("[data-home-intro] > *", {
-        autoAlpha: 0,
-        y: 28,
-        duration: 1.05,
-        stagger: .09,
-        ease: "power3.out"
-      });
       if (desk) window.gsap.from(".writing-desk", {
         autoAlpha: 0,
         y: 45,

@@ -1,4 +1,6 @@
-# Cabin's scroll walkthrough
+# Cabin's original real-time walkthrough
+
+The homepage now plays [the rendered lake arrival](../../docs/cinematic-redesign.md#homepage-playback). This record documents the original WebGL walkthrough and its editable source, which remains the starting point for the cinematic cabin.
 
 The Home journey uses `refuge-walkthrough.glb`, built in Blender through Blender MCP. A GSAP ScrollTrigger drives the camera from the mountains, across the boardwalk, through sliding doors, and into the writing room. The original software mockup follows the existing scroll interaction model.
 

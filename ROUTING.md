@@ -12,4 +12,4 @@ Legacy `.html` URLs and `/blog?post=slug` links normalize to clean paths. Articl
 
 Preview with `python scripts/serve.py --port 8766`; this serves the same custom 404 for invalid direct requests.
 
-Browser regression checks: start the preview on port 8766, then run `node scripts/check-browser.cjs` with Playwright available. Optional `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` variables select an existing installation. Checks cover article clicks, scroll restoration, repeated scene disposal, Roadmap navigation, reduced motion, model-load failure, and direct 404 status.
+Browser regression checks: start the preview on port 8766, then run `node scripts/check-browser.cjs` with Playwright available. Optional `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` variables select an existing installation. Checks cover forward and reverse home video scrubbing, mobile renditions, video and poster fallback, article clicks, scroll restoration, repeated scene disposal, Roadmap navigation, reduced motion, model-load failure, and direct 404 status. The preview server supports byte ranges for cinematic media.

@@ -21,12 +21,7 @@
         <link rel="apple-touch-icon" href="/assets/logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="preload" as="image" href="/assets/nordic/refuge.webp" fetchpriority="high" />
-        <link rel="preload" as="fetch" href="/assets/nordic/refuge-walkthrough.glb?v=454574f50d4d" crossorigin />
-        <link rel="modulepreload" href="/js/walkthrough.js" />
-        <link rel="modulepreload" href="/js/vendor/three.module.js" />
-        <link rel="modulepreload" href="/js/vendor/GLTFLoader.js" />
-        <link rel="modulepreload" href="/js/vendor/BufferGeometryUtils.js" />
+        <link rel="modulepreload" href="/js/walkthrough.js?v=lake-arrival" />
         <link
             href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;450;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
             rel="stylesheet"
@@ -34,7 +29,7 @@
         <link rel="stylesheet" href="/styles.css?v=20260910" />
         <link rel="stylesheet" href="/css/experiences.css" />
         <link rel="stylesheet" href="/css/navigation.css" />
-        <link rel="stylesheet" href="/css/walkthrough.css" />
+        <link rel="stylesheet" href="/css/walkthrough.css?v=lake-arrival" />
         <noscript
             ><style>
                 body {
@@ -60,40 +55,57 @@
         </header>
 
         <main id="main" class="home-room">
-            <section class="refuge-journey" data-refuge-journey aria-label="A walk into Cabin">
+            <section class="refuge-journey is-static" data-refuge-journey aria-label="A walk into Cabin">
                 <div class="refuge-stage">
-                    <div class="refuge-world" data-refuge-world aria-hidden="true"></div>
-                    <div class="refuge-fallback" data-refuge-fallback>
-                        <img
-                            src="/assets/nordic/refuge.webp"
-                            alt="Cabin among Scandinavian mountains."
-                            width="1800"
-                            height="1200"
-                        />
+                    <div class="refuge-media" aria-hidden="true">
+                        <picture class="refuge-fallback">
+                            <source
+                                media="(max-width: 760px), (max-width: 900px) and (orientation: portrait)"
+                                srcset="/assets/cinematic/lake-arrival-mobile.webp"
+                            />
+                            <img
+                                src="/assets/cinematic/lake-arrival-desktop.webp"
+                                alt=""
+                                width="1600"
+                                height="900"
+                                fetchpriority="high"
+                            />
+                        </picture>
+                        <video class="refuge-video" data-refuge-video preload="none" muted playsinline disablepictureinpicture></video>
                     </div>
-                    <div class="refuge-shade" aria-hidden="true"></div>
-                    <div class="walk-copy" data-walk-copy="0" data-home-intro>
-                        <p class="eyebrow">A local-first writing environment</p>
-                        <h1 id="home-title">A quiet place<br />for stories <em>to grow.</em></h1>
-                        <p>Leave the noise behind.<br />There’s a room here for your story.</p>
-                    </div>
-                    <div class="walk-copy" data-walk-copy="1" hidden>
-                        <p class="eyebrow">01 / Across the water</p>
-                        <h2>A little further<br />from the noise.</h2>
-                        <p>Space to think. Time to find the next sentence.</p>
-                    </div>
-                    <div class="walk-copy walk-copy-small" data-walk-copy="2" hidden>
-                        <p class="eyebrow">02 / At the threshold</p>
-                        <h2>Make yourself<br />at home.</h2>
-                        <p>No ceremony. No structure before you need it.</p>
-                    </div>
-                    <div class="walk-copy walk-copy-small" data-walk-copy="3" hidden>
-                        <p class="eyebrow">03 / Just the page</p>
-                        <h2>The world outside.<br />Your story within.</h2>
-                        <p>Begin with the page. Let the rest arrive slowly.</p>
+                    <div class="refuge-content">
+                        <div class="refuge-copy">
+                            <div class="walk-copy" data-walk-copy="0">
+                                <p class="walk-description">A local-first writing app</p>
+                                <h1 id="home-title">A quiet place<br />for stories <em>to grow.</em></h1>
+                                <p>Leave the noise behind. There’s a room here for your story.</p>
+                            </div>
+                            <div class="walk-copy" data-walk-copy="1" hidden>
+                                <h2>A little further<br />from the noise.</h2>
+                                <p>Space to think. Time to find the next sentence.</p>
+                            </div>
+                            <div class="walk-copy" data-walk-copy="2" hidden>
+                                <h2>Make yourself<br />at home.</h2>
+                                <p>No ceremony. No structure before you need it.</p>
+                            </div>
+                            <div class="walk-copy" data-walk-copy="3" hidden>
+                                <h2>The world outside.<br />Your story within.</h2>
+                                <p>Begin with the page. Let the rest arrive slowly.</p>
+                            </div>
+                        </div>
+                        <div class="refuge-guide">
+                            <div class="refuge-progress" aria-hidden="true">
+                                <span data-refuge-prompt>Scroll to approach</span>
+                                <span class="refuge-track"><i></i></span>
+                            </div>
+                            <a class="refuge-skip" href="#room-assembles">Skip to the workspace</a>
+                        </div>
                     </div>
                 </div>
             </section>
+            <p class="refuge-credit">
+                <a href="https://www.kartverket.no/en/api-and-data">Norway terrain data © Kartverket</a>
+            </p>
 
             <section
                 class="room-assembly"
@@ -270,11 +282,11 @@
         </main>
 
         <template data-page-scripts>
+            <script type="module" src="/js/walkthrough.js?v=lake-arrival"></script>
             <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
             <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
             <script src="/script.js?v=20261020-reading-progress"></script>
             <script src="/js/experiences.js"></script>
-            <script type="module" src="/js/walkthrough.js"></script>
         </template>
         <script type="module" src="/js/router.js?v=20261020-reading-progress"></script>
     </body>
