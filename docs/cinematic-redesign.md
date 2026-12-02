@@ -64,7 +64,7 @@ The approved animation rendered in 113.9 minutes. All 360 PNGs are in `Cinematic
 
 ## Homepage playback
 
-The homepage uses the rendered lake arrival between the introduction and the writing-workspace demonstration. The server initially sends a responsive WebP poster. When the visitor begins to scroll through the lake, the page requests one video rendition. It maps scroll progress to the nearest rendered frame and waits for the current seek to finish before sending another. Captions follow the decoded camera position. The workspace link, reduced-motion poster, and editorial content remain available when footage cannot play.
+The homepage uses the rendered lake arrival between the introduction and the writing-workspace demonstration. Once the responsive WebP poster loads, the browser warms a shared 0.89 MB motion track. This track handles scrolling first, with the full-resolution poster still displayed at the opening position. HD begins loading after the motion track finishes buffering and the visitor starts scrolling. While the visitor scrolls, the browser uses HD when the requested frame is already buffered. During a pause it can seek that HD position in the background. The motion track keeps responding while the detail rendition catches up, and the two videos switch at matching scroll positions. Captions follow the visible camera position.
 
 Re-encode from the website root after rendering a new approved sequence. Keep the original PNGs in the sibling production directory.
 
@@ -77,10 +77,11 @@ python scripts/cinematic/encode_lake_arrival.py (Join-Path $production 'renders/
 | --- | ---: | ---: | ---: |
 | Desktop, 1920 × 1080 | 268 KB | 26.07 MB | 26.28 MB |
 | Mobile and portrait tablet, 960 × 540 | 61 KB | 5.04 MB | 5.40 MB |
+| Shared motion track, 704 × 396 | | 0.89 MB | |
 
-Both 12-second encodes use a half-second keyframe interval. The pipeline smooths low-contrast steps in a 16-bit intermediate before dithering to each codec's bit depth. Desktop prefers 10-bit VP9 WebM when the browser supports it. The mobile rendition prefers H.264 MP4, which has fast-start metadata and no B-frames. The local preview server supports byte ranges for both formats. The player can switch formats on a media error and uses the poster and workspace link if neither format plays.
+The detail renditions use a half-second keyframe interval, and the motion track uses a 0.4-second interval. The HD pipeline smooths low-contrast steps in a 16-bit intermediate before dithering to each codec's bit depth. Desktop prefers 10-bit VP9 WebM when the browser supports it. The mobile rendition prefers H.264 MP4, which has fast-start metadata and no B-frames. The local preview server supports byte ranges for both formats. If both detail formats fail, the compact track stays usable. When video is unavailable or motion is reduced, the poster and the workspace link remain available.
 
-Chrome transferred 1.33 MB on desktop and 1.12 MB at mobile width before any scroll, including the page and fonts. It requested no video during that initial load. The revised homepage removes the paper-grid overlay, which added a visible vertical line every 34 pixels across the footage. Chromium confirmed 1920 × 1080 playback, forward and reverse seeks, and the MP4 and poster fallbacks. Mobile layout and playback checks used an emulated viewport.
+The previous 1920 × 1080 player took 6.4 seconds to show its first changed frame on a cold Chromium connection throttled to 4.19 Mbps with 110 ms latency. With the compact track warming after the poster, the same scripted test reached its first requested frame in about 23 ms from the first scroll and followed the reversal during the loading window. The compact track may display at lower detail while the matching HD frames arrive. The 34-pixel paper-grid overlay remains removed. Chromium confirmed forward and reverse seeks, the HD handoff, and fallback playback. Mobile checks used an emulated viewport.
 
 ## Source and license manifest
 

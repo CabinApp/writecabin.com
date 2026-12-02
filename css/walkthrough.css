@@ -68,7 +68,7 @@ body[data-page="home"] .site-nav a:not([aria-current]) {
     pointer-events: none;
 }
 
-.is-rendered .refuge-video {
+.refuge-video.is-current {
     opacity: 1;
 }
 

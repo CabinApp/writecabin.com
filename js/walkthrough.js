@@ -4,13 +4,55 @@ const PHASE_STARTS = [0, 78, 196, 327];
 const PROMPTS = ["Scroll to approach", "Scroll to approach", "Scroll to enter", "Scroll to the workspace"];
 const AVC = { type: "video/mp4", extension: "mp4" };
 const VP9 = { type: 'video/webm; codecs="vp09.02.40.10"', extension: "webm" };
+const MOTION_SOURCE = "/assets/cinematic/lake-arrival-motion.mp4?v=stream";
+
+function removeSource(video) {
+  if (!video.hasAttribute("src")) return;
+  video.removeAttribute("src");
+  video.load();
+}
+
+function loadSource(video, source) {
+  video.preload = "auto";
+  video.src = source;
+  video.load();
+}
+
+function frameTime(frame) {
+  return frame === 0 ? 0 : (frame + 0.125) / FRAME_RATE;
+}
+
+function bufferedThrough(video, time) {
+  const ranges = video.buffered;
+  for (let index = 0; index < ranges.length; index += 1) {
+    if (ranges.start(index) <= time && ranges.end(index) > time) return true;
+  }
+  return false;
+}
+
+function clipBuffered(video) {
+  return Number.isFinite(video.duration) && video.buffered.length === 1 &&
+    video.buffered.start(0) < 0.05 && video.buffered.end(0) >= video.duration - 0.05;
+}
+
+function seekFrame(video, frame) {
+  if (video.seeking || !Number.isFinite(video.duration)) return false;
+  const time = Math.min(frameTime(frame), video.duration - 0.01);
+  if (Math.abs(time - video.currentTime) >= 0.5 / FRAME_RATE) {
+    video.currentTime = time;
+    return false;
+  }
+  return video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+}
 
 export function mount(scope) {
   const journey = document.querySelector("[data-refuge-journey]");
   if (!journey) return;
 
   const stage = journey.querySelector(".refuge-stage");
-  const video = journey.querySelector("[data-refuge-video]");
+  const poster = journey.querySelector(".refuge-fallback img");
+  const motion = journey.querySelector("[data-refuge-motion]");
+  const detail = journey.querySelector("[data-refuge-video]");
   const captions = [...journey.querySelectorAll("[data-walk-copy]")];
   const prompt = journey.querySelector("[data-refuge-prompt]");
   const track = journey.querySelector(".refuge-track i");
@@ -19,12 +61,15 @@ export function mount(scope) {
   const connection = navigator.connection;
   const forcedStatic = new URLSearchParams(location.search).has("reduced-motion");
   const preference = narrow.matches ? [AVC, VP9] : [VP9, AVC];
-  const formats = preference.filter(({ type }) => video.canPlayType(type));
-  const { requestAnimationFrame, cancelAnimationFrame } = scope.env;
+  const formats = preference.filter(({ type }) => detail.canPlayType(type));
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout } = scope.env;
   let scheduled = 0;
+  let idleTimer = 0;
+  let scrolling = false;
   let candidate = 0;
   let phase = 0;
-  let unavailable = false;
+  let displayed = null;
+  let motionAvailable = Boolean(motion.canPlayType(AVC.type));
 
   function updateCaption(frame) {
     const boundary = PHASE_STARTS.findIndex(start => frame < start);
@@ -33,26 +78,16 @@ export function mount(scope) {
     captions[phase].hidden = true;
     captions[next].hidden = false;
     phase = next;
-    prompt.textContent = PROMPTS[phase];
   }
 
-  function removeSource() {
-    if (!video.hasAttribute("src")) return;
-    video.removeAttribute("src");
-    video.load();
-  }
-
-  function selectSource() {
-    const format = formats[candidate];
-    if (!format) {
-      unavailable = true;
-      syncMotion();
-      return;
+  function show(video, frame) {
+    if (displayed !== video) {
+      displayed?.classList.remove("is-current");
+      video?.classList.add("is-current");
+      displayed = video;
     }
-    const size = narrow.matches ? "mobile" : "desktop";
-    video.preload = "auto";
-    video.src = `/assets/cinematic/lake-arrival-${size}.${format.extension}?v=hd`;
-    video.load();
+    updateCaption(frame);
+    prompt.textContent = PROMPTS[phase];
   }
 
   function render() {
@@ -64,27 +99,34 @@ export function mount(scope) {
     const travel = Math.max(1, journey.offsetHeight - stage.offsetHeight);
     const progress = Math.max(0, Math.min(1, -bounds.top / travel));
     const frame = Math.round(progress * LAST_FRAME);
-    track.style.transform = `scaleX(${progress})`;
+    track.style.transform = "scaleX(" + progress + ")";
 
-    if (!video.hasAttribute("src") && frame > 0) {
+    // Warm the compact track once the poster is available. Keep the sharp
+    // poster at the opening position while the visitor is still reading.
+    if (motionAvailable && !motion.hasAttribute("src") && (frame > 0 || poster.naturalWidth > 0)) {
+      loadSource(motion, MOTION_SOURCE);
+    }
+    if (frame === 0) {
+      show(null, 0);
+      return;
+    }
+
+    // Finish the motion download before starting HD. While scrolling, only
+    // seek HD inside buffered data so the compact track can keep up.
+    const format = formats[candidate];
+    if (format && !detail.hasAttribute("src") && (!motionAvailable || clipBuffered(motion))) {
+      const size = narrow.matches ? "mobile" : "desktop";
+      loadSource(detail, "/assets/cinematic/lake-arrival-" + size + "." + format.extension + "?v=hd");
+    }
+
+    const detailBuffered = clipBuffered(detail);
+    const detailCoversFrame = detailBuffered || bufferedThrough(detail, frameTime(frame));
+    if ((!motionAvailable || detailCoversFrame || !scrolling) && seekFrame(detail, frame)) {
+      show(detail, frame);
+    } else if (motionAvailable && !detailBuffered && seekFrame(motion, frame)) {
+      show(motion, frame);
+    } else if (!displayed) {
       prompt.textContent = "Loading the journey…";
-      selectSource();
-    }
-
-    if (video.seeking || !Number.isFinite(video.duration)) return;
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      if (!journey.classList.contains("is-rendered")) {
-        journey.classList.add("is-rendered");
-        prompt.textContent = PROMPTS[phase];
-      }
-      updateCaption(Math.min(LAST_FRAME, Math.floor(video.currentTime * FRAME_RATE + 0.01)));
-    }
-
-    // Target the inside of the frame. Keep one seek in flight and use the latest
-    // scroll position when it completes, including when the visitor reverses.
-    const time = frame === 0 ? 0 : Math.min((frame + 0.125) / FRAME_RATE, video.duration - 0.01);
-    if (Math.abs(time - video.currentTime) >= 0.5 / FRAME_RATE) {
-      video.currentTime = time;
     }
   }
 
@@ -93,44 +135,60 @@ export function mount(scope) {
   }
 
   function syncMotion() {
-    const live = !forcedStatic && !reduced.matches && !connection?.saveData && formats.length > 0 && !unavailable;
+    const playable = motionAvailable || candidate < formats.length;
+    const live = !forcedStatic && !reduced.matches && !connection?.saveData && playable;
     const wasLive = journey.classList.contains("is-live");
     const bounds = journey.getBoundingClientRect();
     journey.classList.toggle("is-live", live);
     journey.classList.toggle("is-static", !live);
-    if (!live) {
-      removeSource();
-      journey.classList.remove("is-rendered");
-      updateCaption(0);
+    if (live) {
+      schedule();
+    } else {
+      show(null, 0);
+      removeSource(motion);
+      removeSource(detail);
       if (wasLive && bounds.top < 0 && bounds.bottom > innerHeight) {
         window.scrollTo({ top: window.scrollY + bounds.top, behavior: "instant" });
       }
-    } else {
-      prompt.textContent = PROMPTS[phase];
-      schedule();
     }
     if (live !== wasLive) window.ScrollTrigger?.refresh();
   }
 
-  scope.listen(window, "scroll", schedule, { passive: true });
+  scope.listen(window, "scroll", () => {
+    if (!journey.classList.contains("is-live")) return;
+    scrolling = true;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      // After a pause, request the exact HD position in the background.
+      scrolling = false;
+      schedule();
+    }, 180);
+    schedule();
+  }, { passive: true });
   scope.listen(window, "resize", schedule);
   scope.listen(document, "visibilitychange", schedule);
+  scope.listen(poster, "load", schedule);
   scope.listen(reduced, "change", syncMotion);
   if (connection?.addEventListener) scope.listen(connection, "change", syncMotion);
-  for (const event of ["loadedmetadata", "loadeddata", "seeked"]) {
-    scope.listen(video, event, schedule);
+
+  for (const video of [motion, detail]) {
+    for (const event of ["loadedmetadata", "loadeddata", "seeked", "progress", "canplaythrough"]) {
+      scope.listen(video, event, schedule);
+    }
+    scope.listen(video, "error", () => {
+      if (!video.hasAttribute("src") || !journey.classList.contains("is-live")) return;
+      if (displayed === video) show(null, 0);
+      removeSource(video);
+      if (video === motion) motionAvailable = false;
+      else candidate += 1;
+      syncMotion();
+    });
   }
-  scope.listen(video, "error", () => {
-    if (!video.hasAttribute("src") || !journey.classList.contains("is-live")) return;
-    journey.classList.remove("is-rendered");
-    updateCaption(0);
-    candidate += 1;
-    selectSource();
-  });
 
   scope.onCleanup(() => {
     cancelAnimationFrame(scheduled);
-    removeSource();
+    removeSource(motion);
+    removeSource(detail);
   });
   syncMotion();
 }

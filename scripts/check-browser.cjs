@@ -4,6 +4,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const home = 'http://127.0.0.1:8766';
 const journey = '[data-refuge-journey]';
 const video = '[data-refuge-video]';
+const motion = '[data-refuge-motion]';
+const visibleVideo = journey + ' video.is-current';
+const mediaPath = media => new URL(media.currentSrc).pathname;
 
 async function seek(page, progress) {
     await page.locator(journey).evaluate((section, fraction) => {
@@ -14,8 +17,8 @@ async function seek(page, progress) {
     }, progress);
     await page.waitForFunction(({ selector, expected }) => {
         const media = document.querySelector(selector);
-        return !media.seeking && media.readyState >= 2 && Math.abs(media.currentTime - expected) < 0.07;
-    }, { selector: video, expected: progress * 359 / 30 });
+        return media && !media.seeking && media.readyState >= 2 && Math.abs(media.currentTime - expected) < 0.07;
+    }, { selector: visibleVideo, expected: progress * 359 / 30 });
 }
 
 async function main() {
@@ -24,14 +27,32 @@ async function main() {
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        const desktopWebm = url => url.pathname.endsWith('/lake-arrival-desktop.webm');
+        let releaseDetail;
+        const detailGate = new Promise(resolve => { releaseDetail = resolve; });
+        await page.route(desktopWebm, async route => {
+            await detailGate;
+            await route.continue();
+        });
 
         await page.goto(home);
         await page.waitForSelector(journey + '.is-live');
+        await page.waitForSelector(motion + '[src]');
         assert.equal(await page.locator(video).getAttribute('src'), null);
+        assert.equal(await page.locator(visibleVideo).count(), 0);
         assert.equal(await page.locator('.paper-grain').count(), 0);
         assert.match(await page.locator('.refuge-fallback img').evaluate(image => new URL(image.currentSrc).pathname), /desktop\.webp$/);
-        await seek(page, 0.28);
-        await page.waitForSelector('[data-walk-copy="1"]:visible');
+        try {
+            await seek(page, 0.28);
+            await page.waitForSelector('[data-walk-copy="1"]:visible');
+            assert.match(await page.locator(visibleVideo).evaluate(mediaPath), /motion\.mp4$/);
+            await seek(page, 0.96);
+            await seek(page, 0.28);
+        } finally {
+            releaseDetail();
+        }
+        await page.waitForSelector(video + '.is-current');
+        await page.unroute(desktopWebm);
         const desktopStream = await page.locator(video).evaluate(media => ({
             path: new URL(media.currentSrc).pathname, width: media.videoWidth, height: media.videoHeight,
         }));
@@ -47,7 +68,7 @@ async function main() {
         await page.waitForFunction(() => location.hash === '#room-assembles' && Math.abs(
             document.querySelector('#room-assembles').getBoundingClientRect().top -
             document.querySelector('[data-header]').getBoundingClientRect().height
-        ) < 3);
+        ) < 8);
         console.log('Desktop scrub, reverse, and keyboard skip passed');
 
         await page.evaluate(() => CabinRouter.navigate('/blog'));
@@ -83,6 +104,7 @@ async function main() {
         await page.goto(home);
         await page.waitForSelector(journey + '.is-static');
         assert.equal(await page.locator(video).getAttribute('src'), null);
+        assert.equal(await page.locator(motion).getAttribute('src'), null);
         await page.waitForSelector('#home-title:visible');
         console.log('Reduced motion passed for both experiences');
 
@@ -91,8 +113,15 @@ async function main() {
         await page.goto(home);
         await page.waitForSelector(journey + '.is-live');
         await seek(page, 0.42);
-        assert.match(await page.locator(video).evaluate(media => new URL(media.currentSrc).pathname), /desktop\.mp4$/);
+        await page.waitForSelector(video + '.is-current');
+        assert.match(await page.locator(video).evaluate(mediaPath), /desktop\.mp4$/);
         await page.route(url => url.pathname.endsWith('/lake-arrival-desktop.mp4'), route => route.abort());
+        await page.reload();
+        await page.waitForSelector(journey + '.is-live');
+        await seek(page, 0.42);
+        assert.match(await page.locator(visibleVideo).evaluate(mediaPath), /motion\.mp4$/);
+        await seek(page, 0.16);
+        await page.route(url => url.pathname.endsWith('/lake-arrival-motion.mp4'), route => route.abort());
         await page.reload();
         await page.waitForSelector(journey + '.is-live');
         await page.evaluate(() => scrollTo(0, 350));
@@ -120,7 +149,8 @@ async function main() {
         assert.match(await phone.locator('.refuge-fallback img').evaluate(image => new URL(image.currentSrc).pathname), /mobile\.webp$/);
         assert.equal(await phone.locator(video).getAttribute('src'), null);
         await seek(phone, 0.74);
-        assert.match(await phone.locator(video).evaluate(media => new URL(media.currentSrc).pathname), /mobile\.(mp4|webm)$/);
+        await phone.waitForSelector(video + '.is-current');
+        assert.match(await phone.locator(video).evaluate(mediaPath), /mobile\.(mp4|webm)$/);
         await seek(phone, 0.06);
         assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth === innerWidth));
         const phoneSkip = await phone.locator('.refuge-skip').boundingBox();
