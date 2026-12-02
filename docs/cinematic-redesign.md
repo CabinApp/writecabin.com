@@ -75,12 +75,12 @@ python scripts/cinematic/encode_lake_arrival.py (Join-Path $production 'renders/
 
 | Rendition | WebP poster | H.264 MP4 | VP9 WebM |
 | --- | ---: | ---: | ---: |
-| Desktop, 1600 × 900 | 93 KB | 9.30 MB | 10.51 MB |
-| Mobile and portrait tablet, 960 × 540 | 41 KB | 3.66 MB | 4.00 MB |
+| Desktop, 1920 × 1080 | 268 KB | 26.07 MB | 26.28 MB |
+| Mobile and portrait tablet, 960 × 540 | 61 KB | 5.04 MB | 5.40 MB |
 
-Both 12-second encodes use a half-second keyframe interval. MP4 has fast-start metadata and no B-frames. The local preview server supports byte ranges for both formats. When MP4 fails, the player retries WebM. If that also fails, it collapses to the poster and leaves the workspace link visible.
+Both 12-second encodes use a half-second keyframe interval. The pipeline smooths low-contrast steps in a 16-bit intermediate before dithering to each codec's bit depth. Desktop prefers 10-bit VP9 WebM when the browser supports it. The mobile rendition prefers H.264 MP4, which has fast-start metadata and no B-frames. The local preview server supports byte ranges for both formats. The player can switch formats on a media error and uses the poster and workspace link if neither format plays.
 
-Chrome transferred 1.15 MB on desktop and 1.10 MB at mobile width before any scroll, including the page and fonts. It requested no video during that initial load. The first cold seeks resolved in 130 ms at desktop width and 67 ms at mobile width over loopback. The subsequent measured seeks resolved in 20–26 ms. In three rapid forward/reverse trials with the same input, the coalesced player completed 12 of 12 seeks each time. Immediate seeks completed 10, 11 and 11 of 12. These are local Chromium results, using emulated mobile dimensions.
+Chrome transferred 1.33 MB on desktop and 1.12 MB at mobile width before any scroll, including the page and fonts. It requested no video during that initial load. The revised homepage removes the paper-grid overlay, which added a visible vertical line every 34 pixels across the footage. Chromium confirmed 1920 × 1080 playback, forward and reverse seeks, and the MP4 and poster fallbacks. Mobile layout and playback checks used an emulated viewport.
 
 ## Source and license manifest
 

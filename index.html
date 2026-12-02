@@ -21,7 +21,7 @@
         <link rel="apple-touch-icon" href="/assets/logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="modulepreload" href="/js/walkthrough.js?v=lake-arrival" />
+        <link rel="modulepreload" href="/js/walkthrough.js?v=lake-arrival-hd" />
         <link
             href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;450;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
             rel="stylesheet"
@@ -39,7 +39,6 @@
         >
     </head>
     <body data-page="home">
-        <div class="paper-grain" aria-hidden="true"></div>
         <a class="skip-link" href="#main">Skip to content</a>
         <header class="site-header scenic-nav" data-header>
             <a class="brand" href="/" aria-label="Cabin home"
@@ -61,13 +60,13 @@
                         <picture class="refuge-fallback">
                             <source
                                 media="(max-width: 760px), (max-width: 900px) and (orientation: portrait)"
-                                srcset="/assets/cinematic/lake-arrival-mobile.webp"
+                                srcset="/assets/cinematic/lake-arrival-mobile.webp?v=hd"
                             />
                             <img
-                                src="/assets/cinematic/lake-arrival-desktop.webp"
+                                src="/assets/cinematic/lake-arrival-desktop.webp?v=hd"
                                 alt=""
-                                width="1600"
-                                height="900"
+                                width="1920"
+                                height="1080"
                                 fetchpriority="high"
                             />
                         </picture>
@@ -282,7 +281,7 @@
         </main>
 
         <template data-page-scripts>
-            <script type="module" src="/js/walkthrough.js?v=lake-arrival"></script>
+            <script type="module" src="/js/walkthrough.js?v=lake-arrival-hd"></script>
             <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
             <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
             <script src="/script.js?v=20261020-reading-progress"></script>

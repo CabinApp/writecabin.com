@@ -2,10 +2,8 @@ const FRAME_RATE = 30;
 const LAST_FRAME = 359;
 const PHASE_STARTS = [0, 78, 196, 327];
 const PROMPTS = ["Scroll to approach", "Scroll to approach", "Scroll to enter", "Scroll to the workspace"];
-const FORMATS = [
-  { type: "video/mp4", extension: "mp4" },
-  { type: "video/webm", extension: "webm" },
-];
+const AVC = { type: "video/mp4", extension: "mp4" };
+const VP9 = { type: 'video/webm; codecs="vp09.02.40.10"', extension: "webm" };
 
 export function mount(scope) {
   const journey = document.querySelector("[data-refuge-journey]");
@@ -20,7 +18,8 @@ export function mount(scope) {
   const narrow = matchMedia("(max-width: 760px), (max-width: 900px) and (orientation: portrait)");
   const connection = navigator.connection;
   const forcedStatic = new URLSearchParams(location.search).has("reduced-motion");
-  const formats = FORMATS.filter(({ type }) => video.canPlayType(type));
+  const preference = narrow.matches ? [AVC, VP9] : [VP9, AVC];
+  const formats = preference.filter(({ type }) => video.canPlayType(type));
   const { requestAnimationFrame, cancelAnimationFrame } = scope.env;
   let scheduled = 0;
   let candidate = 0;
@@ -52,7 +51,7 @@ export function mount(scope) {
     }
     const size = narrow.matches ? "mobile" : "desktop";
     video.preload = "auto";
-    video.src = `/assets/cinematic/lake-arrival-${size}.${format.extension}`;
+    video.src = `/assets/cinematic/lake-arrival-${size}.${format.extension}?v=hd`;
     video.load();
   }
 
